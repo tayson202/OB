@@ -111,8 +111,24 @@ export function SearchOverlay() {
                           onClick={closeSearch}
                           className="flex items-center gap-4 py-3 px-2 hover:bg-alabaster/6 transition-colors group"
                         >
-                          <div className="relative w-14 h-16 bg-obsidian shrink-0 overflow-hidden">
-                            <Image src={img} alt={product.name} fill className="object-cover" />
+                          <div
+                            className={`relative w-14 h-16 shrink-0 overflow-hidden ${
+                              img.includes("/images/product-")
+                                ? "bg-[#f6f4f0]"
+                                : "bg-obsidian"
+                            }`}
+                          >
+                            <Image
+                              src={img}
+                              alt={product.name}
+                              fill
+                              sizes="56px"
+                              className={
+                                img.includes("/images/product-")
+                                  ? "object-contain p-1"
+                                  : "object-cover"
+                              }
+                            />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-alabaster/45">

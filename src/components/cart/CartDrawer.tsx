@@ -94,9 +94,23 @@ export function CartDrawer() {
                         <Link
                           href={`/products/${item.slug}`}
                           onClick={closeCart}
-                          className="relative w-20 h-24 bg-obsidian border border-alabaster/12 shrink-0 overflow-hidden"
+                          className={`relative w-20 h-24 border border-alabaster/12 shrink-0 overflow-hidden ${
+                            item.imageUrl.includes("/images/product-")
+                              ? "bg-[#f6f4f0]"
+                              : "bg-obsidian"
+                          }`}
                         >
-                          <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.name}
+                            fill
+                            sizes="80px"
+                            className={
+                              item.imageUrl.includes("/images/product-")
+                                ? "object-contain p-1.5"
+                                : "object-cover"
+                            }
+                          />
                         </Link>
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <div>
