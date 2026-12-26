@@ -210,6 +210,38 @@ export function GarmentMesh({
     );
   }
 
+  if (archetype === "tee") {
+    return (
+      <group ref={groupRef}>
+        <CrewneckTeeGeometry material={fabricMat} />
+      </group>
+    );
+  }
+
+  if (archetype === "compression-ss") {
+    return (
+      <group ref={groupRef}>
+        <CompressionShirtGeometry material={fabricMat} longSleeve={false} />
+      </group>
+    );
+  }
+
+  if (archetype === "compression-ls") {
+    return (
+      <group ref={groupRef}>
+        <CompressionShirtGeometry material={fabricMat} longSleeve />
+      </group>
+    );
+  }
+
+  if (archetype === "jogger") {
+    return (
+      <group ref={groupRef}>
+        <CargoJoggerGeometry material={fabricMat} />
+      </group>
+    );
+  }
+
   return (
     <group ref={groupRef}>
       <MonolithTrenchGeometry material={fabricMat} />
@@ -793,18 +825,6 @@ function BoxyHoodieGeometry({
       <mesh position={[0.24, -0.33, 0.26]} rotation={[0, 0, 0.25]} material={ribMat}>
         <boxGeometry args={[0.09, 0.32, 0.055]} />
       </mesh>
-
-      {/* Braided cotton drawstrings + brushed metal aglets */}
-      <mesh position={[-0.075, 0.56, 0.275]}>
-        <cylinderGeometry args={[0.009, 0.009, 0.44, 10]} />
-        <meshStandardMaterial color="#d2ccc2" roughness={0.9} />
-      </mesh>
-      <mesh position={[0.075, 0.56, 0.275]}>
-        <cylinderGeometry args={[0.009, 0.009, 0.44, 10]} />
-        <meshStandardMaterial color="#d2ccc2" roughness={0.9} />
-      </mesh>
-      <TitaniumHardware position={[-0.075, 0.33, 0.275]} size={[0.022, 0.048, 0.022]} />
-      <TitaniumHardware position={[0.075, 0.33, 0.275]} size={[0.022, 0.048, 0.022]} />
     </group>
   );
 }
@@ -1034,6 +1054,276 @@ function StructuredShirtGeometry({
       {/* Structured Chest Patch Pocket */}
       <mesh position={[0.19, 0.32, 0.235]} material={collarMat} castShadow>
         <boxGeometry args={[0.16, 0.19, 0.025]} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Clean Essential Crewneck T-Shirt (Organic Cotton Jersey, ribbed crew neck,
+ * short tailored sleeves & straight clean hem)
+ */
+function CrewneckTeeGeometry({
+  material,
+}: {
+  material: THREE.MeshPhysicalMaterial;
+}) {
+  const bodyGeo = useMemo(
+    () =>
+      buildSculptedGarmentGeometry({
+        height: 1.48,
+        radialSegments: 64,
+        heightSegments: 32,
+        profile: (t) => {
+          const chest = Math.sin(t * Math.PI * 0.85) * 0.045;
+          const shoulder = Math.exp(-Math.pow((t - 0.88) / 0.14, 2)) * 0.04;
+          const neckIn = t > 0.9 ? (t - 0.9) * 1.7 : 0;
+          return {
+            rx: Math.max(0.18, 0.39 + chest + shoulder - neckIn * 0.16),
+            rz: Math.max(0.13, 0.22 + chest * 0.65 - neckIn * 0.09),
+          };
+        },
+      }),
+    []
+  );
+
+  const sleeveL = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: 0.56,
+        topRadius: 0.155,
+        bottomRadius: 0.132,
+        bend: 0.16,
+        side: -1,
+      }),
+    []
+  );
+  const sleeveR = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: 0.56,
+        topRadius: 0.155,
+        bottomRadius: 0.132,
+        bend: 0.16,
+        side: 1,
+      }),
+    []
+  );
+
+  return (
+    <group position={[0, 0.18, 0]}>
+      <mesh geometry={bodyGeo} material={material} castShadow receiveShadow />
+      <mesh geometry={sleeveL} material={material} position={[-0.39, 0.56, 0]} castShadow />
+      <mesh geometry={sleeveR} material={material} position={[0.39, 0.56, 0]} castShadow />
+      {/* Ribbed crew neck collar ring */}
+      <mesh position={[0, 0.75, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.1, 0.86, 1]} material={material}>
+        <torusGeometry args={[0.175, 0.025, 12, 48]} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Athletic Compression Shirt (Short-sleeve or Long-sleeve)
+ * Sculpted anatomical chest contour, tapered waist, raglan seam lines & stretch sheen
+ */
+function CompressionShirtGeometry({
+  material,
+  longSleeve,
+}: {
+  material: THREE.MeshPhysicalMaterial;
+  longSleeve: boolean;
+}) {
+  const torsoGeo = useMemo(
+    () =>
+      buildSculptedGarmentGeometry({
+        height: 1.5,
+        radialSegments: 72,
+        heightSegments: 44,
+        profile: (t, angle) => {
+          // Strong athletic V-taper (broad chest, slim waist)
+          const chestBuild = Math.exp(-Math.pow((t - 0.72) / 0.18, 2)) * 0.1;
+          const waistTaper = -Math.exp(-Math.pow((t - 0.34) / 0.18, 2)) * 0.085;
+          const neckIn = t > 0.9 ? (t - 0.9) * 1.9 : 0;
+
+          // Subtle sculpted anatomical chest & abs relief on front face
+          const isFront = Math.sin(angle) > 0.25 ? Math.sin(angle) : 0;
+          const pecRelief =
+            isFront *
+            Math.exp(-Math.pow((t - 0.7) / 0.085, 2)) *
+            Math.abs(Math.cos(angle * 2)) *
+            0.036;
+          const absRelief =
+            isFront *
+            Math.exp(-Math.pow((t - 0.42) / 0.16, 2)) *
+            (Math.sin(t * 36) * 0.009 + 0.012) *
+            Math.abs(Math.cos(angle));
+
+          return {
+            rx: Math.max(0.16, 0.355 + chestBuild + waistTaper - neckIn * 0.14),
+            rz: Math.max(0.12, 0.205 + chestBuild * 0.72 + waistTaper * 0.6 + pecRelief + absRelief - neckIn * 0.08),
+          };
+        },
+      }),
+    []
+  );
+
+  const sleeveL = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: longSleeve ? 1.18 : 0.48,
+        topRadius: 0.142,
+        bottomRadius: longSleeve ? 0.072 : 0.118,
+        bend: longSleeve ? 0.06 : 0.15,
+        side: -1,
+      }),
+    [longSleeve]
+  );
+  const sleeveR = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: longSleeve ? 1.18 : 0.48,
+        topRadius: 0.142,
+        bottomRadius: longSleeve ? 0.072 : 0.118,
+        bend: longSleeve ? 0.06 : 0.15,
+        side: 1,
+      }),
+    [longSleeve]
+  );
+
+  const seamMat = useMemo(() => {
+    const clone = material.clone();
+    clone.roughness = Math.max(0.2, clone.roughness - 0.08);
+    return clone;
+  }, [material]);
+
+  return (
+    <group position={[0, 0.18, 0]}>
+      <mesh geometry={torsoGeo} material={material} castShadow receiveShadow />
+      <mesh geometry={sleeveL} material={material} position={[-0.39, 0.56, 0]} castShadow />
+      <mesh geometry={sleeveR} material={material} position={[0.39, 0.56, 0]} castShadow />
+
+      {/* Crew neck binding */}
+      <mesh position={[0, 0.75, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.08, 0.85, 1]} material={seamMat}>
+        <torusGeometry args={[0.162, 0.018, 12, 48]} />
+      </mesh>
+      {/* Subtle athletic raglan shoulder seams */}
+      <mesh position={[-0.24, 0.62, 0.14]} rotation={[0.1, 0, 0.62]} material={seamMat}>
+        <boxGeometry args={[0.012, 0.36, 0.012]} />
+      </mesh>
+      <mesh position={[0.24, 0.62, 0.14]} rotation={[0.1, 0, -0.62]} material={seamMat}>
+        <boxGeometry args={[0.012, 0.36, 0.012]} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Khaki Olive Drawstring Cargo Joggers
+ * Elasticized gathered waistband with off-white flat cotton drawstring,
+ * relaxed tapered legs, twin flap cargo pockets & elasticized ankle cuffs
+ */
+function CargoJoggerGeometry({
+  material,
+}: {
+  material: THREE.MeshPhysicalMaterial;
+}) {
+  const buildLeg = (side: 1 | -1) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.175, 0.62, 0),
+      new THREE.Vector3(side * 0.21, 0.14, 0.025),
+      new THREE.Vector3(side * 0.215, -0.5, 0.04),
+      new THREE.Vector3(side * 0.19, -1.14, 0.02),
+    ]);
+    const segs = 32;
+    const radSegs = 28;
+    const geo = new THREE.TubeGeometry(curve, segs, 1, radSegs, false);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const c = curve.getPointAt(t);
+      // Relaxed upper thigh tapering sharply into gathered elastic cuff at bottom
+      const radius =
+        t < 0.78
+          ? THREE.MathUtils.lerp(0.24, 0.205, t / 0.78)
+          : THREE.MathUtils.lerp(0.205, 0.128, (t - 0.78) / 0.22);
+      for (let j = 0; j <= radSegs; j++) {
+        const idx = i * (radSegs + 1) + j;
+        v.fromBufferAttribute(pos, idx).sub(c);
+        const angle = Math.atan2(v.z, v.x);
+        const gather = t > 0.86 ? Math.sin(angle * 16) * 0.01 : 0;
+        v.x *= radius * 0.96 + gather;
+        v.z *= radius * 1.0 + gather;
+        v.y *= radius;
+        pos.setXYZ(idx, c.x + v.x, c.y + v.y, c.z + v.z);
+      }
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  const legL = useMemo(() => buildLeg(-1), []);
+  const legR = useMemo(() => buildLeg(1), []);
+
+  const pelvisGeo = useMemo(
+    () =>
+      buildSculptedGarmentGeometry({
+        height: 0.44,
+        radialSegments: 48,
+        heightSegments: 16,
+        profile: (t, angle) => ({
+          rx: 0.365 + (1 - t) * 0.055 + Math.sin(angle * 20) * (t > 0.7 ? 0.008 : 0),
+          rz: 0.22 + (1 - t) * 0.03 + Math.sin(angle * 20) * (t > 0.7 ? 0.006 : 0),
+        }),
+      }),
+    []
+  );
+
+  return (
+    <group position={[0, 0.05, 0]}>
+      <mesh geometry={pelvisGeo} material={material} position={[0, 0.86, 0]} castShadow receiveShadow />
+
+      {/* Elasticized Gathered Waistband */}
+      <mesh
+        position={[0, 1.08, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1.05, 0.65, 1]}
+        material={material}
+        castShadow
+      >
+        <torusGeometry args={[0.34, 0.05, 14, 56]} />
+      </mesh>
+
+      {/* Off-white flat cotton drawstring hanging at center */}
+      <mesh position={[-0.035, 0.86, 0.25]} rotation={[0.04, 0, -0.09]}>
+        <boxGeometry args={[0.032, 0.46, 0.01]} />
+        <meshStandardMaterial color="#ece8df" roughness={0.95} />
+      </mesh>
+      <mesh position={[0.04, 0.84, 0.25]} rotation={[0.04, 0, 0.14]}>
+        <boxGeometry args={[0.032, 0.5, 0.01]} />
+        <meshStandardMaterial color="#ece8df" roughness={0.95} />
+      </mesh>
+
+      {/* Tapered Jogger Legs */}
+      <mesh geometry={legL} material={material} castShadow receiveShadow />
+      <mesh geometry={legR} material={material} castShadow receiveShadow />
+
+      {/* Twin Side Cargo Flap Pockets */}
+      <mesh position={[-0.39, 0.08, 0.02]} rotation={[0, 0.12, 0.04]} material={material} castShadow>
+        <boxGeometry args={[0.065, 0.36, 0.23]} />
+      </mesh>
+      <mesh position={[0.39, 0.08, 0.02]} rotation={[0, -0.12, -0.04]} material={material} castShadow>
+        <boxGeometry args={[0.065, 0.36, 0.23]} />
+      </mesh>
+
+      {/* Elasticized Gathered Ankle Cuffs */}
+      <mesh position={[-0.19, -1.14, 0.02]} rotation={[Math.PI / 2, 0, 0]} material={material}>
+        <torusGeometry args={[0.126, 0.032, 12, 36]} />
+      </mesh>
+      <mesh position={[0.19, -1.14, 0.02]} rotation={[Math.PI / 2, 0, 0]} material={material}>
+        <torusGeometry args={[0.126, 0.032, 12, 36]} />
       </mesh>
     </group>
   );

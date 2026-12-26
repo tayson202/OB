@@ -61,7 +61,19 @@ export const adminProductSchema = z.object({
   is_active: z.boolean().default(true),
   model_url: z.string().trim().nullable().optional(),
   model_archetype: z
-    .enum(["trench", "shell", "cape", "knit", "hoodie", "pants", "shirt"])
+    .enum([
+      "trench",
+      "shell",
+      "cape",
+      "knit",
+      "hoodie",
+      "pants",
+      "shirt",
+      "tee",
+      "compression-ss",
+      "compression-ls",
+      "jogger",
+    ])
     .default("trench"),
   default_finish: z.string().trim().default("obsidian-wool"),
   edition_size: z.number().int().positive().nullable().optional(),

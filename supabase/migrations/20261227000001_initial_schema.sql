@@ -29,7 +29,11 @@ create type public.garment_archetype as enum (
   'knit',
   'hoodie',
   'pants',
-  'shirt'
+  'shirt',
+  'tee',
+  'compression-ss',
+  'compression-ls',
+  'jogger'
 );
 create type public.viewing_status as enum ('requested', 'confirmed', 'completed', 'cancelled');
 

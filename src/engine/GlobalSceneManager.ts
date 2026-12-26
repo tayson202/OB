@@ -30,13 +30,13 @@ interface GlobalSceneStore {
 }
 
 export const DEFAULT_WORLD_PRODUCT: ActiveWorldProduct = {
-  slug: "monolith-trench-01",
-  name: "Monolith Trench 01",
-  archetype: "trench",
-  finishKey: "obsidian-wool",
-  colorHex: "#14171D",
+  slug: "oxblood-hoodie-10",
+  name: "Oxblood Hoodie 10",
+  archetype: "hoodie",
+  finishKey: "oxblood-burgundy",
+  colorHex: "#52141c",
   modelUrl: null,
-  materialParams: { roughness: 0.86, metalness: 0.08, sheen: 0.6 },
+  materialParams: { roughness: 0.94, metalness: 0.0, sheen: 0.52 },
 };
 
 export const useGlobalSceneStore = create<GlobalSceneStore>((set, get) => ({

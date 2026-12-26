@@ -15,7 +15,11 @@ export type GarmentArchetype =
   | "knit"
   | "hoodie"
   | "pants"
-  | "shirt";
+  | "shirt"
+  | "tee"
+  | "compression-ss"
+  | "compression-ls"
+  | "jogger";
 export type ViewingStatus = "requested" | "confirmed" | "completed" | "cancelled";
 
 export interface MaterialParams {

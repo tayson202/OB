@@ -345,7 +345,7 @@ export function HomeExperience({
           </div>
 
           <div className="khora-glass p-2.5 flex flex-wrap gap-2">
-            {featuredProducts.map((p) => {
+            {featuredProducts.slice(0, 6).map((p) => {
               const active = worldProduct.slug === p.slug;
               return (
                 <button
@@ -522,7 +522,7 @@ export function HomeExperience({
 
               {/* Silhouette Switcher */}
               <div className="flex flex-wrap gap-1.5">
-                {featuredProducts.map((p) => (
+                {featuredProducts.slice(0, 6).map((p) => (
                   <button
                     key={p.id}
                     onClick={() => {
@@ -676,8 +676,8 @@ export function HomeExperience({
         {/* Center stays wide open so all 4 live 3D garments shimmer on their pedestals */}
         <div className="h-44 sm:h-64" />
 
-        <div className="khora-container grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {featuredProducts.map((product) => {
+        <div className="khora-container grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {featuredProducts.slice(0, 6).map((product) => {
             const img =
               product.images.find((i) => i.is_primary)?.url ??
               product.images[0]?.url ??

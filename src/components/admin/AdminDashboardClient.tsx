@@ -436,7 +436,11 @@ export function AdminDashboardClient({
                   <option value="knit">3D: Knit</option>
                   <option value="hoodie">3D: Hoodie</option>
                   <option value="pants">3D: Cargo Pants</option>
+                  <option value="jogger">3D: Cargo Joggers</option>
                   <option value="shirt">3D: Overshirt</option>
+                  <option value="tee">3D: Crewneck Tee</option>
+                  <option value="compression-ss">3D: Compression Tee (SS)</option>
+                  <option value="compression-ls">3D: Compression Shirt (LS)</option>
                 </select>
                 <select
                   value={pFinish}
@@ -449,6 +453,11 @@ export function AdminDashboardClient({
                   <option value="crimson-oxide">Coral Oxide</option>
                   <option value="void-slate">Void Slate</option>
                   <option value="cotton-fleece">Washed Cotton Fleece</option>
+                  <option value="oxblood-burgundy">Oxblood Burgundy</option>
+                  <option value="utility-black">Utility Black Twill</option>
+                  <option value="khaki-olive">Khaki Olive Twill</option>
+                  <option value="compression-black">Compression Black</option>
+                  <option value="navy-jersey">Deep Navy Cotton</option>
                   <option value="heavy-twill">Washed Black Twill</option>
                   <option value="crisp-poplin">Bone Cotton Poplin</option>
                   <option value="olive-earth">Stone Olive</option>

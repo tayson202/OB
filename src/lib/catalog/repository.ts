@@ -124,9 +124,11 @@ export async function getProducts(
       break;
     case "featured":
     default:
-      filtered = [...filtered].sort(
-        (a, b) => Number(b.featured) - Number(a.featured)
-      );
+      filtered = [...filtered].sort((a, b) => {
+        const dateDiff = b.created_at.localeCompare(a.created_at);
+        if (dateDiff !== 0) return dateDiff;
+        return Number(b.featured) - Number(a.featured);
+      });
       break;
   }
 
