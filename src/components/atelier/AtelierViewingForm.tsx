@@ -52,13 +52,13 @@ export function AtelierViewingForm() {
 
   if (submitted) {
     return (
-      <div className="bg-sand/60 border border-sand-dark p-6 flex items-start gap-3">
+      <div className="bg-alabaster/6 border border-alabaster/15 p-6 flex items-start gap-3 text-alabaster">
         <CheckCircle2 className="w-5 h-5 text-coral shrink-0 mt-0.5" />
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em]">
             Private Request Registered
           </p>
-          <p className="text-sm text-ink-muted mt-1">
+          <p className="text-sm text-alabaster/70 mt-1">
             Thank you, {fullName}. Our {city} atelier specialist will confirm
             your private appointment at {email}.
           </p>
@@ -76,13 +76,13 @@ export function AtelierViewingForm() {
           placeholder="Full Name"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="h-11 px-4 bg-paper border border-sand-dark text-sm outline-none focus:border-navy"
+          className="h-11 px-4 khora-input-dark text-sm"
         />
         <select
           value={city}
           onChange={(e) => setCity(e.target.value)}
           aria-label="Atelier city"
-          className="h-11 px-4 bg-paper border border-sand-dark text-sm outline-none focus:border-navy"
+          className="h-11 px-4 bg-obsidian/85 border border-alabaster/16 text-alabaster text-sm outline-none"
         >
           <option value="Paris">Paris — Rue Saint-Honoré</option>
           <option value="Tokyo">Tokyo — Minami-Aoyama</option>
@@ -99,14 +99,14 @@ export function AtelierViewingForm() {
           placeholder="Email Address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-11 px-4 bg-paper border border-sand-dark text-sm outline-none focus:border-navy sm:col-span-2"
+          className="h-11 px-4 khora-input-dark text-sm sm:col-span-2"
         />
         <input
           type="date"
           value={preferredDate}
           onChange={(e) => setPreferredDate(e.target.value)}
           aria-label="Preferred viewing date"
-          className="h-11 px-4 bg-paper border border-sand-dark text-sm outline-none focus:border-navy"
+          className="h-11 px-4 khora-input-dark text-sm"
         />
       </div>
 
@@ -116,9 +116,9 @@ export function AtelierViewingForm() {
           placeholder="Phone (Optional)"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="h-11 px-4 bg-paper border border-sand-dark text-sm outline-none focus:border-navy flex-1"
+          className="h-11 px-4 khora-input-dark text-sm flex-1"
         />
-        <Button type="submit" variant="primary" size="md" disabled={loading}>
+        <Button type="submit" variant="coral" size="md" disabled={loading}>
           {loading ? "Submitting..." : "Request Private Viewing"}
         </Button>
       </div>

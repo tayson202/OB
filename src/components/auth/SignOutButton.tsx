@@ -18,7 +18,7 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={handleSignOut}>
+    <Button variant="outline-light" size="sm" onClick={handleSignOut}>
       <LogOut className="w-3.5 h-3.5" />
       <span>Sign Out</span>
     </Button>

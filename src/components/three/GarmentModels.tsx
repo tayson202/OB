@@ -186,6 +186,30 @@ export function GarmentMesh({
     );
   }
 
+  if (archetype === "hoodie") {
+    return (
+      <group ref={groupRef}>
+        <BoxyHoodieGeometry material={fabricMat} />
+      </group>
+    );
+  }
+
+  if (archetype === "pants") {
+    return (
+      <group ref={groupRef}>
+        <CargoPantsGeometry material={fabricMat} />
+      </group>
+    );
+  }
+
+  if (archetype === "shirt") {
+    return (
+      <group ref={groupRef}>
+        <StructuredShirtGeometry material={fabricMat} />
+      </group>
+    );
+  }
+
   return (
     <group ref={groupRef}>
       <MonolithTrenchGeometry material={fabricMat} />
@@ -648,6 +672,368 @@ function VoidKnitGeometry({
         material={material}
       >
         <torusGeometry args={[0.355, 0.036, 14, 64]} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Heavyweight Boxy Pullover Hoodie (Double-layer draped hood, kangaroo pocket,
+ * braided cotton drawstrings with metal aglets, dropped sleeves & ribbed cuffs)
+ */
+function BoxyHoodieGeometry({
+  material,
+}: {
+  material: THREE.MeshPhysicalMaterial;
+}) {
+  const bodyGeo = useMemo(
+    () =>
+      buildSculptedGarmentGeometry({
+        height: 1.54,
+        radialSegments: 64,
+        heightSegments: 36,
+        profile: (t, angle) => {
+          const boxy = 0.44 + Math.sin(t * Math.PI * 0.85) * 0.09;
+          const hemCinched = t < 0.14 ? (0.14 - t) * 0.55 : 0;
+          const dropShoulder = t > 0.82 ? (t - 0.82) * 0.55 : 0;
+          const softFold = Math.sin(angle * 6) * (1 - t) * 0.015;
+          return {
+            rx: Math.max(0.2, boxy - hemCinched - dropShoulder * 0.35 + softFold),
+            rz: Math.max(0.16, boxy * 0.64 - hemCinched * 0.5 - dropShoulder * 0.18 + softFold * 0.7),
+          };
+        },
+      }),
+    []
+  );
+
+  // Draped double-layer hood resting behind collar
+  const hoodCurve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.18, 0.78, 0.15),
+        new THREE.Vector3(-0.24, 0.96, -0.05),
+        new THREE.Vector3(0, 1.08, -0.26),
+        new THREE.Vector3(0.24, 0.96, -0.05),
+        new THREE.Vector3(0.18, 0.78, 0.15),
+      ]),
+    []
+  );
+
+  const sleeveL = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: 1.16,
+        topRadius: 0.175,
+        bottomRadius: 0.092,
+        bend: 0.12,
+        side: -1,
+      }),
+    []
+  );
+  const sleeveR = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: 1.16,
+        topRadius: 0.175,
+        bottomRadius: 0.092,
+        bend: 0.12,
+        side: 1,
+      }),
+    []
+  );
+
+  const ribMat = useMemo(() => {
+    const clone = material.clone();
+    clone.roughness = Math.min(1, clone.roughness + 0.05);
+    return clone;
+  }, [material]);
+
+  return (
+    <group position={[0, 0.16, 0]}>
+      <mesh geometry={bodyGeo} material={material} castShadow receiveShadow />
+
+      {/* Dropped oversized sleeves */}
+      <mesh geometry={sleeveL} material={material} position={[-0.45, 0.56, 0]} castShadow />
+      <mesh geometry={sleeveR} material={material} position={[0.45, 0.56, 0]} castShadow />
+
+      {/* Ribbed sleeve cuffs */}
+      <mesh position={[-0.73, -0.58, 0.15]} rotation={[Math.PI / 2 - 0.15, 0, 0.12]} material={ribMat}>
+        <torusGeometry args={[0.09, 0.022, 12, 28]} />
+      </mesh>
+      <mesh position={[0.73, -0.58, 0.15]} rotation={[Math.PI / 2 - 0.15, 0, -0.12]} material={ribMat}>
+        <torusGeometry args={[0.09, 0.022, 12, 28]} />
+      </mesh>
+
+      {/* Ribbed waist hem */}
+      <mesh
+        position={[0, -0.76, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1.0, 0.65, 1]}
+        material={ribMat}
+        castShadow
+      >
+        <torusGeometry args={[0.375, 0.048, 14, 64]} />
+      </mesh>
+
+      {/* Sculptural Draped Hood */}
+      <mesh material={material} castShadow>
+        <tubeGeometry args={[hoodCurve, 32, 0.16, 18, false]} />
+      </mesh>
+      <mesh position={[0, 0.88, -0.16]} rotation={[0.4, 0, 0]} material={material} castShadow>
+        <sphereGeometry args={[0.25, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+      </mesh>
+
+      {/* Kangaroo front pouch pocket */}
+      <mesh position={[0, -0.34, 0.275]} material={ribMat} castShadow>
+        <boxGeometry args={[0.48, 0.34, 0.06]} />
+      </mesh>
+      <mesh position={[-0.24, -0.33, 0.26]} rotation={[0, 0, -0.25]} material={ribMat}>
+        <boxGeometry args={[0.09, 0.32, 0.055]} />
+      </mesh>
+      <mesh position={[0.24, -0.33, 0.26]} rotation={[0, 0, 0.25]} material={ribMat}>
+        <boxGeometry args={[0.09, 0.32, 0.055]} />
+      </mesh>
+
+      {/* Braided cotton drawstrings + brushed metal aglets */}
+      <mesh position={[-0.075, 0.56, 0.275]}>
+        <cylinderGeometry args={[0.009, 0.009, 0.44, 10]} />
+        <meshStandardMaterial color="#d2ccc2" roughness={0.9} />
+      </mesh>
+      <mesh position={[0.075, 0.56, 0.275]}>
+        <cylinderGeometry args={[0.009, 0.009, 0.44, 10]} />
+        <meshStandardMaterial color="#d2ccc2" roughness={0.9} />
+      </mesh>
+      <TitaniumHardware position={[-0.075, 0.33, 0.275]} size={[0.022, 0.048, 0.022]} />
+      <TitaniumHardware position={[0.075, 0.33, 0.275]} size={[0.022, 0.048, 0.022]} />
+    </group>
+  );
+}
+
+/**
+ * Architectural Pleated Wide-Leg Cargo Pants (Two distinct tailored legs,
+ * structured waistband, belt loops, twin cargo flap pockets & titanium buckle)
+ */
+function CargoPantsGeometry({
+  material,
+}: {
+  material: THREE.MeshPhysicalMaterial;
+}) {
+  const buildLeg = (side: 1 | -1) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.17, 0.62, 0),
+      new THREE.Vector3(side * 0.205, 0.12, 0.02),
+      new THREE.Vector3(side * 0.225, -0.52, 0.04),
+      new THREE.Vector3(side * 0.24, -1.18, 0.02),
+    ]);
+    const segs = 32;
+    const radSegs = 28;
+    const geo = new THREE.TubeGeometry(curve, segs, 1, radSegs, false);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const c = curve.getPointAt(t);
+      const radius = THREE.MathUtils.lerp(0.225, 0.19, t) * (1 + Math.sin(t * Math.PI) * 0.08);
+      for (let j = 0; j <= radSegs; j++) {
+        const idx = i * (radSegs + 1) + j;
+        v.fromBufferAttribute(pos, idx).sub(c);
+        const angle = Math.atan2(v.z, v.x);
+        // Natural front architectural crease & slight vertical drape fold
+        const crease = Math.cos(angle * 2) * 0.014;
+        v.x *= radius * 0.94 + crease;
+        v.z *= radius * 1.02 + crease * 0.7;
+        v.y *= radius;
+        pos.setXYZ(idx, c.x + v.x, c.y + v.y, c.z + v.z);
+      }
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  const legL = useMemo(() => buildLeg(-1), []);
+  const legR = useMemo(() => buildLeg(1), []);
+
+  const pelvisGeo = useMemo(
+    () =>
+      buildSculptedGarmentGeometry({
+        height: 0.44,
+        radialSegments: 48,
+        heightSegments: 16,
+        profile: (t) => ({
+          rx: 0.36 + (1 - t) * 0.055,
+          rz: 0.22 + (1 - t) * 0.025,
+        }),
+      }),
+    []
+  );
+
+  const pocketMat = useMemo(() => {
+    const clone = material.clone();
+    clone.roughness = Math.max(0.2, clone.roughness - 0.05);
+    return clone;
+  }, [material]);
+
+  return (
+    <group position={[0, 0.05, 0]}>
+      {/* Pelvis / hip block */}
+      <mesh geometry={pelvisGeo} material={material} position={[0, 0.86, 0]} castShadow receiveShadow />
+
+      {/* Structured Waistband */}
+      <mesh
+        position={[0, 1.08, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={[1.05, 0.65, 1]}
+        material={pocketMat}
+        castShadow
+      >
+        <torusGeometry args={[0.34, 0.044, 14, 56]} />
+      </mesh>
+      <TitaniumHardware position={[0, 1.08, 0.25]} size={[0.11, 0.06, 0.025]} />
+
+      {/* Belt loops */}
+      {[-0.22, -0.1, 0.1, 0.22].map((bx) => (
+        <mesh key={bx} position={[bx, 1.08, 0.22]} material={pocketMat}>
+          <boxGeometry args={[0.022, 0.095, 0.028]} />
+        </mesh>
+      ))}
+
+      {/* Front fly placket */}
+      <mesh position={[0, 0.82, 0.23]} material={pocketMat}>
+        <boxGeometry args={[0.04, 0.38, 0.025]} />
+      </mesh>
+
+      {/* Left & Right Wide-Leg Trousers */}
+      <mesh geometry={legL} material={material} castShadow receiveShadow />
+      <mesh geometry={legR} material={material} castShadow receiveShadow />
+
+      {/* Architectural Side Cargo Pockets with Flaps */}
+      <mesh position={[-0.41, 0.08, 0.02]} rotation={[0, 0.15, 0.05]} material={pocketMat} castShadow>
+        <boxGeometry args={[0.075, 0.38, 0.24]} />
+      </mesh>
+      <mesh position={[0.41, 0.08, 0.02]} rotation={[0, -0.15, -0.05]} material={pocketMat} castShadow>
+        <boxGeometry args={[0.075, 0.38, 0.24]} />
+      </mesh>
+      <TitaniumHardware position={[-0.445, 0.2, 0.02]} size={[0.02, 0.028, 0.05]} />
+      <TitaniumHardware position={[0.445, 0.2, 0.02]} size={[0.02, 0.028, 0.05]} />
+
+      {/* Articulated Hem Cuffs */}
+      <mesh position={[-0.24, -1.16, 0.02]} rotation={[Math.PI / 2, 0, 0]} material={pocketMat}>
+        <torusGeometry args={[0.185, 0.018, 10, 36]} />
+      </mesh>
+      <mesh position={[0.24, -1.16, 0.02]} rotation={[Math.PI / 2, 0, 0]} material={pocketMat}>
+        <torusGeometry args={[0.185, 0.018, 10, 36]} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Heavyweight Boxy Poplin Overshirt (Pointed collar, button placket,
+ * chest patch pocket, short tailored sleeves & curved shirttail hem)
+ */
+function StructuredShirtGeometry({
+  material,
+}: {
+  material: THREE.MeshPhysicalMaterial;
+}) {
+  const bodyGeo = useMemo(
+    () =>
+      buildSculptedGarmentGeometry({
+        height: 1.48,
+        radialSegments: 64,
+        heightSegments: 32,
+        profile: (t, angle) => {
+          const baseRx = 0.41 + Math.sin(t * Math.PI * 0.7) * 0.035;
+          const baseRz = 0.23 + Math.sin(t * Math.PI * 0.7) * 0.025;
+          const neckIn = t > 0.9 ? (t - 0.9) * 1.9 : 0;
+          // Subtle curved shirttail hem dip front & back
+          const hemCurve = (1 - t) * Math.abs(Math.sin(angle)) * -0.055;
+          return {
+            rx: Math.max(0.18, baseRx - neckIn * 0.16),
+            rz: Math.max(0.14, baseRz - neckIn * 0.09),
+            yOffset: hemCurve,
+          };
+        },
+      }),
+    []
+  );
+
+  const sleeveL = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: 0.68,
+        topRadius: 0.16,
+        bottomRadius: 0.14,
+        bend: 0.14,
+        side: -1,
+      }),
+    []
+  );
+  const sleeveR = useMemo(
+    () =>
+      buildSleeveGeometry({
+        length: 0.68,
+        topRadius: 0.16,
+        bottomRadius: 0.14,
+        bend: 0.14,
+        side: 1,
+      }),
+    []
+  );
+
+  const collarMat = useMemo(() => {
+    const clone = material.clone();
+    clone.roughness = Math.max(0.25, clone.roughness - 0.06);
+    return clone;
+  }, [material]);
+
+  return (
+    <group position={[0, 0.2, 0]}>
+      <mesh geometry={bodyGeo} material={material} castShadow receiveShadow />
+
+      {/* Crisp Short Tailored Sleeves */}
+      <mesh geometry={sleeveL} material={material} position={[-0.41, 0.56, 0]} castShadow />
+      <mesh geometry={sleeveR} material={material} position={[0.41, 0.56, 0]} castShadow />
+
+      {/* Collar Stand */}
+      <mesh position={[0, 0.8, 0]} material={collarMat} castShadow>
+        <cylinderGeometry args={[0.175, 0.2, 0.1, 40, 1, true]} />
+      </mesh>
+      {/* Left & Right Folded Point Collar Wings */}
+      <mesh
+        position={[-0.125, 0.77, 0.16]}
+        rotation={[0.45, -0.35, -0.5]}
+        material={collarMat}
+        castShadow
+      >
+        <boxGeometry args={[0.18, 0.12, 0.024]} />
+      </mesh>
+      <mesh
+        position={[0.125, 0.77, 0.16]}
+        rotation={[0.45, 0.35, 0.5]}
+        material={collarMat}
+        castShadow
+      >
+        <boxGeometry args={[0.18, 0.12, 0.024]} />
+      </mesh>
+
+      {/* Center Button Placket */}
+      <mesh position={[0, 0.02, 0.25]} material={collarMat}>
+        <boxGeometry args={[0.075, 1.42, 0.02]} />
+      </mesh>
+
+      {/* Matte Horn Buttons */}
+      {[0.58, 0.36, 0.14, -0.08, -0.3, -0.52].map((by) => (
+        <mesh key={by} position={[0, by, 0.264]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.014, 0.014, 0.01, 14]} />
+          <meshStandardMaterial color="#1f1e1c" roughness={0.4} metalness={0.15} />
+        </mesh>
+      ))}
+
+      {/* Structured Chest Patch Pocket */}
+      <mesh position={[0.19, 0.32, 0.235]} material={collarMat} castShadow>
+        <boxGeometry args={[0.16, 0.19, 0.025]} />
       </mesh>
     </group>
   );

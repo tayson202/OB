@@ -29,19 +29,11 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "KHORA — Immersive 3D Architectural Fashion Flagship",
+    default: "KHORA — Real-Time 3D Architectural Fashion World",
     template: "%s | KHORA",
   },
   description:
-    "Digital couture and architectural outerwear pattern-engineered in 3D. Inspect bonded Japanese wool, liquid chrome membranes, and titanium hardware before acquisition.",
-  keywords: [
-    "KHORA",
-    "luxury fashion",
-    "3D fashion",
-    "architectural outerwear",
-    "avant-garde clothing",
-    "bonded wool",
-  ],
+    "Explore a continuous real-time 3D fashion universe. Inspect bonded Japanese wool, liquid chrome membranes, and titanium hardware inside a living WebGL flagship.",
 };
 
 export default function RootLayout({
@@ -54,7 +46,7 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${inter.variable} ${jetbrains.variable}`}
     >
-      <body className="min-h-screen bg-alabaster text-ink antialiased flex flex-col">
+      <body className="min-h-screen bg-obsidian text-alabaster antialiased flex flex-col">
         <AppProviders>
           <Header />
           <main className="flex-1">{children}</main>

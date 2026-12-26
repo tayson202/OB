@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Search, ShoppingBag, User, X, Shield } from "lucide-react";
 import { KhoraLogo } from "@/components/layout/KhoraLogo";
 import { computeCartTotals, useCartStore } from "@/lib/store/cart";
 import { useUIStore } from "@/lib/store/ui";
+import { useGlobalSceneStore } from "@/engine/GlobalSceneManager";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -19,38 +20,34 @@ const NAV_LINKS = [
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
+  const isAdmin = pathname.startsWith("/admin");
   const [mobileOpen, setMobileOpen] = useState(false);
   const items = useCartStore((s) => s.items);
   const isHydrated = useCartStore((s) => s.isHydrated);
   const { openCart, openSearch } = useUIStore();
+  const triggerTransition = useGlobalSceneStore((s) => s.triggerTransition);
 
   const itemCount = isHydrated ? computeCartTotals(items).itemCount : 0;
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const darkHeader = isHome && !scrolled && !mobileOpen;
 
   return (
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-          darkHeader
-            ? "bg-navy/70 backdrop-blur-md border-b border-alabaster/10"
-            : "bg-alabaster/92 backdrop-blur-md border-b border-sand-dark"
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b",
+          isAdmin
+            ? "bg-alabaster/95 text-ink border-sand-dark backdrop-blur-md"
+            : "bg-obsidian/45 text-alabaster border-alabaster/12 backdrop-blur-xl"
         )}
       >
         <div className="khora-container h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-8">
-            <Link href="/" aria-label="KHORA Home" className="shrink-0">
-              <KhoraLogo tone={darkHeader ? "light" : "dark"} />
+            <Link
+              href="/"
+              onClick={() => triggerTransition(0.8)}
+              aria-label="KHORA Home"
+              className="shrink-0"
+            >
+              <KhoraLogo tone={isAdmin ? "dark" : "light"} />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
@@ -62,15 +59,16 @@ export function Header() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    onClick={() => triggerTransition(0.65)}
                     className={cn(
                       "font-mono text-[10px] uppercase tracking-[0.22em] transition-colors relative py-1",
-                      darkHeader
+                      isAdmin
                         ? active
-                          ? "text-alabaster"
-                          : "text-alabaster/70 hover:text-alabaster"
-                        : active
                           ? "text-ink"
                           : "text-ink-muted hover:text-ink"
+                        : active
+                          ? "text-alabaster"
+                          : "text-alabaster/70 hover:text-alabaster"
                     )}
                   >
                     {link.label}
@@ -88,9 +86,9 @@ export function Header() {
               onClick={openSearch}
               className={cn(
                 "h-9 w-9 inline-flex items-center justify-center transition-colors cursor-pointer",
-                darkHeader
-                  ? "text-alabaster/80 hover:text-alabaster"
-                  : "text-ink-muted hover:text-ink"
+                isAdmin
+                  ? "text-ink-muted hover:text-ink"
+                  : "text-alabaster/80 hover:text-alabaster"
               )}
               aria-label="Search garments"
             >
@@ -101,9 +99,9 @@ export function Header() {
               href="/account"
               className={cn(
                 "hidden sm:inline-flex h-9 w-9 items-center justify-center transition-colors",
-                darkHeader
-                  ? "text-alabaster/80 hover:text-alabaster"
-                  : "text-ink-muted hover:text-ink"
+                isAdmin
+                  ? "text-ink-muted hover:text-ink"
+                  : "text-alabaster/80 hover:text-alabaster"
               )}
               aria-label="Account"
             >
@@ -114,9 +112,9 @@ export function Header() {
               href="/admin"
               className={cn(
                 "hidden md:inline-flex h-9 items-center gap-1.5 px-2.5 font-mono text-[9px] uppercase tracking-[0.2em] border transition-colors",
-                darkHeader
-                  ? "border-alabaster/20 text-alabaster/75 hover:border-alabaster hover:text-alabaster"
-                  : "border-sand-dark text-ink-muted hover:border-ink hover:text-ink"
+                isAdmin
+                  ? "border-navy bg-navy text-alabaster"
+                  : "border-alabaster/20 text-alabaster/75 hover:border-coral hover:text-alabaster"
               )}
               title="Admin Console"
             >
@@ -126,17 +124,12 @@ export function Header() {
 
             <button
               onClick={openCart}
-              className={cn(
-                "h-9 px-3.5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] border transition-all cursor-pointer",
-                darkHeader
-                  ? "bg-coral text-alabaster border-coral hover:bg-coral-hover"
-                  : "bg-navy text-alabaster border-navy hover:bg-navy-soft"
-              )}
+              className="h-9 px-3.5 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] border border-coral bg-coral text-alabaster hover:bg-coral-hover transition-all cursor-pointer"
               aria-label={`Open shopping bag (${itemCount} items)`}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Bag</span>
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] bg-alabaster/15 rounded-full">
+              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] bg-alabaster/20 rounded-full">
                 {itemCount}
               </span>
             </button>
@@ -145,15 +138,11 @@ export function Header() {
               onClick={() => setMobileOpen((v) => !v)}
               className={cn(
                 "lg:hidden h-9 w-9 inline-flex items-center justify-center cursor-pointer",
-                darkHeader ? "text-alabaster" : "text-ink"
+                isAdmin ? "text-ink" : "text-alabaster"
               )}
               aria-label="Toggle navigation menu"
             >
-              {mobileOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -166,20 +155,21 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-16 bottom-0 z-40 bg-alabaster border-t border-sand-dark lg:hidden overflow-y-auto"
+            className="fixed inset-x-0 top-16 bottom-0 z-40 khora-glass-strong lg:hidden overflow-y-auto"
           >
-            <div className="khora-container py-10 flex flex-col gap-6">
+            <div className="khora-container py-10 flex flex-col gap-6 text-alabaster">
               {NAV_LINKS.map((link, idx) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-baseline justify-between border-b border-sand-dark pb-4"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    triggerTransition(0.65);
+                  }}
+                  className="flex items-baseline justify-between border-b border-alabaster/12 pb-4"
                 >
-                  <span className="font-serif text-3xl text-ink">
-                    {link.label}
-                  </span>
-                  <span className="font-mono text-[10px] text-ink-subtle tracking-[0.2em]">
+                  <span className="font-serif text-3xl">{link.label}</span>
+                  <span className="font-mono text-[10px] text-coral tracking-[0.2em]">
                     0{idx + 1}
                   </span>
                 </Link>
@@ -188,14 +178,14 @@ export function Header() {
                 <Link
                   href="/account"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2 text-ink-muted hover:text-ink"
+                  className="py-2 text-alabaster/75 hover:text-alabaster"
                 >
                   Account &amp; Orders
                 </Link>
                 <Link
                   href="/admin"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2 text-ink-muted hover:text-ink"
+                  className="py-2 text-alabaster/75 hover:text-alabaster"
                 >
                   Admin Console
                 </Link>

@@ -22,7 +22,7 @@ export default async function AdminPage() {
 
   if (!auth.configured) {
     return (
-      <div className="pt-28 pb-24 bg-alabaster min-h-screen">
+      <div className="pt-28 pb-24 bg-alabaster text-ink min-h-screen">
         <div className="khora-container max-w-2xl">
           <div className="bg-paper border border-sand-dark p-10 space-y-5">
             <SectionLabel>Protected Admin Console</SectionLabel>
@@ -64,7 +64,7 @@ export default async function AdminPage() {
 
   if (!auth.authorized) {
     return (
-      <div className="pt-28 pb-24 bg-alabaster min-h-screen">
+      <div className="pt-28 pb-24 bg-alabaster text-ink min-h-screen">
         <div className="khora-container max-w-lg">
           <div className="bg-paper border border-sand-dark p-10 text-center space-y-5">
             <ShieldAlert className="w-10 h-10 text-coral mx-auto" />

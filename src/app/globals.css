@@ -5,7 +5,7 @@
   --color-paper: #ffffff;
   --color-sand: #f1ece3;
   --color-sand-dark: #e4ddd1;
-  --color-obsidian: #0a0e14;
+  --color-obsidian: #070b12;
   --color-navy: #0b1829;
   --color-navy-soft: #13253d;
   --color-ink: #12151b;
@@ -21,48 +21,70 @@
 }
 
 :root {
-  color-scheme: light;
-  background-color: #faf7f2;
-  color: #12151b;
+  color-scheme: dark;
+  background-color: #070b12;
+  color: #faf7f2;
 }
 
 html {
   scroll-behavior: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #070b12;
 }
 
 body {
-  background-color: #faf7f2;
-  color: #12151b;
+  background-color: transparent;
+  color: #faf7f2;
   font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
 ::selection {
-  background-color: #0b1829;
+  background-color: #d95543;
   color: #faf7f2;
+}
+
+/* Spatial Glass Panels layered over the persistent WebGL world */
+.khora-glass {
+  background: rgba(7, 12, 20, 0.52);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(250, 247, 242, 0.14);
+}
+
+.khora-glass-soft {
+  background: rgba(7, 12, 20, 0.34);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(250, 247, 242, 0.1);
+}
+
+.khora-glass-strong {
+  background: rgba(7, 12, 20, 0.78);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid rgba(250, 247, 242, 0.16);
 }
 
 /* Custom hairline scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1ece3;
+  background: #070b12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #bdb5a8;
+  background: rgba(250, 247, 242, 0.2);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0b1829;
+  background: #d95543;
 }
 
-/* Utility classes */
 .khora-container {
   width: 100%;
   max-width: 1440px;
@@ -86,35 +108,13 @@ body {
   }
 }
 
-.khora-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(11, 24, 41, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 24, 41, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.khora-grid-bg-dark {
-  background-image:
-    linear-gradient(to right, rgba(250, 247, 242, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(250, 247, 242, 0.06) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
 /* Range input styled for 3D turntable & inspector controls */
 input[type="range"].khora-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 2px;
-  background: #d7cfc2;
+  background: rgba(250, 247, 242, 0.22);
   outline: none;
 }
 
@@ -124,26 +124,37 @@ input[type="range"].khora-slider::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #0b1829;
+  background: #d95543;
   border: 2px solid #faf7f2;
-  box-shadow: 0 0 0 1px #0b1829;
   cursor: pointer;
-  transition: transform 150ms ease, background-color 150ms ease;
+  transition: transform 150ms ease;
 }
 
 input[type="range"].khora-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  background: #d95543;
+  transform: scale(1.2);
 }
 
 input[type="range"].khora-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #0b1829;
+  background: #d95543;
   border: 2px solid #faf7f2;
-  box-shadow: 0 0 0 1px #0b1829;
   cursor: pointer;
+}
+
+/* Keep form inputs legible inside both dark spatial glass & light admin mode */
+.khora-input-dark {
+  background: rgba(250, 247, 242, 0.06);
+  border: 1px solid rgba(250, 247, 242, 0.16);
+  color: #faf7f2;
+}
+.khora-input-dark::placeholder {
+  color: rgba(250, 247, 242, 0.42);
+}
+.khora-input-dark:focus {
+  border-color: #d95543;
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -52,6 +52,18 @@ values
     'void',
     4,
     true
+  ),
+  (
+    '11111111-1111-4111-8111-111111111105',
+    '05',
+    'Daily Uniform',
+    'daily-uniform',
+    'Heavyweight Fleece, Twill & Poplin',
+    'Architectural everyday essentials — boxy fleece hoodies, wide-leg cargo pants, and crisp cotton poplin overshirts.',
+    '/images/capsule-hoodie.jpg',
+    'atelier',
+    5,
+    true
   )
 on conflict (slug) do nothing;
 
@@ -224,6 +236,72 @@ values
       {"label":"Hardware","value":"Custom anodized aluminum snaps"},
       {"label":"Edition","value":"Numbered run of 60 pieces"}
     ]'::jsonb
+  ),
+  (
+    '22222222-2222-4222-8222-222222222207',
+    '11111111-1111-4111-8111-111111111105',
+    'KH-HD-07',
+    'Heavyweight Hoodie 07',
+    'heavyweight-hoodie-07',
+    'Boxy Double-Layer Fleece Pullover',
+    'Engineered from 560 GSM garment-washed loopback cotton fleece with dropped oversized shoulders, structured double-layer draped hood, deep kangaroo pocket, and matte brushed-steel drawstring aglets.',
+    '100% Organic Loopback Cotton Fleece',
+    '560 GSM',
+    'Porto, Portugal',
+    'Machine wash cold inside out. Dry flat.',
+    42000,
+    'USD',
+    true,
+    true,
+    null,
+    'hoodie',
+    'cotton-fleece',
+    200,
+    '[{"label":"Fabric Weight","value":"560 GSM heavyweight loopback cotton"},{"label":"Hood","value":"Double-layer self-lined architectural hood"},{"label":"Hardware","value":"Brushed steel custom drawstring aglets"},{"label":"Fit","value":"Boxy dropped shoulder, cropped rib waist"}]'::jsonb
+  ),
+  (
+    '22222222-2222-4222-8222-222222222208',
+    '11111111-1111-4111-8111-111111111105',
+    'KH-PT-08',
+    'Wide Cargo Pants 08',
+    'wide-cargo-pants-08',
+    'Pleated Technical Twill Trousers',
+    'Tailored wide-leg trousers cut from crisp Japanese cotton-nylon twill with double front pleats, structured waistband with brushed titanium buckle, belt loops, and gusseted matte cargo flap pockets.',
+    '70% Combed Cotton, 30% Technical Nylon Twill',
+    '340 GSM',
+    'Okayama, Japan',
+    'Cold gentle wash or dry clean.',
+    54000,
+    'USD',
+    true,
+    true,
+    null,
+    'pants',
+    'heavy-twill',
+    160,
+    '[{"label":"Silhouette","value":"Full wide-leg drape with knee articulation"},{"label":"Closure","value":"Concealed hook-bar & titanium waist buckle"},{"label":"Pockets","value":"Twin pleated cargo pockets + rear welt"},{"label":"Finish","value":"Enzyme stone-washed matte handfeel"}]'::jsonb
+  ),
+  (
+    '22222222-2222-4222-8222-222222222209',
+    '11111111-1111-4111-8111-111111111105',
+    'KH-SH-09',
+    'Poplin Overshirt 09',
+    'poplin-overshirt-09',
+    'Structured Boxy Cotton Shirt',
+    'A crisp architectural short-sleeve overshirt sewn from high-density long-staple cotton poplin. Detailed with a sharp folded point collar, concealed matte horn button placket, tailored chest pocket, and curved shirttail hem.',
+    '100% High-Density Long-Staple Cotton Poplin',
+    '195 GSM',
+    'Milan, Italy',
+    'Machine wash cold. Warm steam iron.',
+    36000,
+    'USD',
+    true,
+    true,
+    null,
+    'shirt',
+    'crisp-poplin',
+    180,
+    '[{"label":"Weave","value":"120/2 tightly spun Italian cotton poplin"},{"label":"Buttons","value":"Natural matte dark horn buttons"},{"label":"Collar","value":"Reinforced structured point collar"},{"label":"Fit","value":"Relaxed architectural boxy cut"}]'::jsonb
   )
 on conflict (slug) do nothing;
 
@@ -236,7 +314,11 @@ values
   ('22222222-2222-4222-8222-222222222203', '/images/capsule-kinetic.jpg', 'Kinetic Cape 03 in draped obsidian wool-silk', 'obsidian-wool', 0, true),
   ('22222222-2222-4222-8222-222222222204', '/images/capsule-void.jpg', 'Void Knit 04 sculptural ribbed turtleneck', 'void-slate', 0, true),
   ('22222222-2222-4222-8222-222222222205', '/images/gallery-hero.jpg', 'Axis Overcoat 05 atelier plinth view', 'slate-navy', 0, true),
-  ('22222222-2222-4222-8222-222222222206', '/images/capsule-chrome.jpg', 'Aero Shell 06 technical storm view', 'crimson-oxide', 0, true);
+  ('22222222-2222-4222-8222-222222222206', '/images/capsule-chrome.jpg', 'Aero Shell 06 technical storm view', 'crimson-oxide', 0, true),
+  ('22222222-2222-4222-8222-222222222207', '/images/capsule-hoodie.jpg', 'Heavyweight Hoodie 07 in Washed Charcoal Fleece', 'cotton-fleece', 0, true),
+  ('22222222-2222-4222-8222-222222222208', '/images/capsule-pants.jpg', 'Wide Cargo Pants 08 in Washed Black Twill', 'heavy-twill', 0, true),
+  ('22222222-2222-4222-8222-222222222209', '/images/capsule-shirt.jpg', 'Poplin Overshirt 09 in Bone Cotton Poplin', 'crisp-poplin', 0, true)
+on conflict do nothing;
 
 -- Product Variants (Colors/Finishes x Sizes)
 insert into public.product_variants (product_id, sku, color_name, color_hex, finish_key, size, price_override_cents, stock_quantity, material_params)
@@ -279,5 +361,26 @@ values
   -- Aero Shell 06
   ('22222222-2222-4222-8222-222222222206', 'KH-AS-06-CO-S',  'Coral Oxide',   '#B34636', 'crimson-oxide', 'S',  null, 6, '{"roughness":0.32,"metalness":0.48,"clearcoat":0.6}'::jsonb),
   ('22222222-2222-4222-8222-222222222206', 'KH-AS-06-CO-M',  'Coral Oxide',   '#B34636', 'crimson-oxide', 'M',  null, 8, '{"roughness":0.32,"metalness":0.48,"clearcoat":0.6}'::jsonb),
-  ('22222222-2222-4222-8222-222222222206', 'KH-AS-06-OB-L',  'Carbon Black',  '#1B1F26', 'obsidian-wool', 'L',  null, 5, '{"roughness":0.35,"metalness":0.52,"clearcoat":0.5}'::jsonb)
+  ('22222222-2222-4222-8222-222222222206', 'KH-AS-06-OB-L',  'Carbon Black',  '#1B1F26', 'obsidian-wool', 'L',  null, 5, '{"roughness":0.35,"metalness":0.52,"clearcoat":0.5}'::jsonb),
+
+  -- Heavyweight Hoodie 07
+  ('22222222-2222-4222-8222-222222222207', 'KH-HD-07-CF-S',  'Washed Charcoal', '#2b2c30', 'cotton-fleece', 'S', null, 14, '{"roughness":0.96,"metalness":0,"sheen":0.48}'::jsonb),
+  ('22222222-2222-4222-8222-222222222207', 'KH-HD-07-CF-M',  'Washed Charcoal', '#2b2c30', 'cotton-fleece', 'M', null, 18, '{"roughness":0.96,"metalness":0,"sheen":0.48}'::jsonb),
+  ('22222222-2222-4222-8222-222222222207', 'KH-HD-07-CF-L',  'Washed Charcoal', '#2b2c30', 'cotton-fleece', 'L', null, 12, '{"roughness":0.96,"metalness":0,"sheen":0.48}'::jsonb),
+  ('22222222-2222-4222-8222-222222222207', 'KH-HD-07-WB-M',  'Warm Bone',       '#d4ccc0', 'warm-bone',     'M', null, 10, '{"roughness":0.94,"metalness":0,"sheen":0.38}'::jsonb),
+  ('22222222-2222-4222-8222-222222222207', 'KH-HD-07-OL-L',  'Stone Olive',     '#4d5243', 'olive-earth',   'L', null, 8,  '{"roughness":0.92,"metalness":0,"sheen":0.35}'::jsonb),
+
+  -- Wide Cargo Pants 08
+  ('22222222-2222-4222-8222-222222222208', 'KH-PT-08-HT-S',  'Washed Black',    '#1b1c1f', 'heavy-twill',   'S', null, 11, '{"roughness":0.88,"metalness":0.02,"sheen":0.32}'::jsonb),
+  ('22222222-2222-4222-8222-222222222208', 'KH-PT-08-HT-M',  'Washed Black',    '#1b1c1f', 'heavy-twill',   'M', null, 15, '{"roughness":0.88,"metalness":0.02,"sheen":0.32}'::jsonb),
+  ('22222222-2222-4222-8222-222222222208', 'KH-PT-08-HT-L',  'Washed Black',    '#1b1c1f', 'heavy-twill',   'L', null, 9,  '{"roughness":0.88,"metalness":0.02,"sheen":0.32}'::jsonb),
+  ('22222222-2222-4222-8222-222222222208', 'KH-PT-08-OL-M',  'Stone Olive',     '#4d5243', 'olive-earth',   'M', null, 7,  '{"roughness":0.90,"metalness":0.02,"sheen":0.35}'::jsonb),
+  ('22222222-2222-4222-8222-222222222208', 'KH-PT-08-SN-L',  'Midnight Navy',   '#162840', 'slate-navy',    'L', null, 6,  '{"roughness":0.86,"metalness":0.04,"sheen":0.40}'::jsonb),
+
+  -- Poplin Overshirt 09
+  ('22222222-2222-4222-8222-222222222209', 'KH-SH-09-CP-S',  'Bone Poplin',     '#dcd6cb', 'crisp-poplin',  'S', null, 13, '{"roughness":0.78,"metalness":0,"sheen":0.25}'::jsonb),
+  ('22222222-2222-4222-8222-222222222209', 'KH-SH-09-CP-M',  'Bone Poplin',     '#dcd6cb', 'crisp-poplin',  'M', null, 16, '{"roughness":0.78,"metalness":0,"sheen":0.25}'::jsonb),
+  ('22222222-2222-4222-8222-222222222209', 'KH-SH-09-CP-L',  'Bone Poplin',     '#dcd6cb', 'crisp-poplin',  'L', null, 10, '{"roughness":0.78,"metalness":0,"sheen":0.25}'::jsonb),
+  ('22222222-2222-4222-8222-222222222209', 'KH-SH-09-OB-M',  'Obsidian Black',  '#14171d', 'obsidian-wool', 'M', null, 11, '{"roughness":0.80,"metalness":0.02,"sheen":0.28}'::jsonb),
+  ('22222222-2222-4222-8222-222222222209', 'KH-SH-09-SN-M',  'Midnight Navy',   '#162840', 'slate-navy',    'M', null, 8,  '{"roughness":0.80,"metalness":0.04,"sheen":0.35}'::jsonb)
 on conflict (sku) do nothing;

@@ -69,6 +69,21 @@ export const SEED_CATEGORIES: CategoryRecord[] = [
     created_at: STAMP,
     updated_at: STAMP,
   },
+  {
+    id: "11111111-1111-4111-8111-111111111105",
+    code: "05",
+    name: "Daily Uniform",
+    slug: "daily-uniform",
+    subtitle: "Heavyweight Fleece, Twill & Poplin",
+    description:
+      "Architectural everyday essentials — boxy fleece hoodies, wide-leg cargo pants, and crisp cotton poplin overshirts.",
+    hero_image_url: "/images/capsule-hoodie.jpg",
+    environment_preset: "atelier",
+    sort_order: 5,
+    is_active: true,
+    created_at: STAMP,
+    updated_at: STAMP,
+  },
 ];
 
 const SEED_PRODUCTS: ProductRecord[] = [
@@ -255,6 +270,96 @@ const SEED_PRODUCTS: ProductRecord[] = [
     created_at: STAMP,
     updated_at: STAMP,
   },
+  {
+    id: "22222222-2222-4222-8222-222222222207",
+    category_id: "11111111-1111-4111-8111-111111111105",
+    sku: "KH-HD-07",
+    name: "Heavyweight Hoodie 07",
+    slug: "heavyweight-hoodie-07",
+    subtitle: "Boxy Double-Layer Fleece Pullover",
+    description:
+      "Engineered from 560 GSM garment-washed loopback cotton fleece with dropped oversized shoulders, structured double-layer draped hood, deep kangaroo pocket, and matte brushed-steel drawstring aglets.",
+    material_composition: "100% Organic Loopback Cotton Fleece",
+    gsm_weight: "560 GSM",
+    origin: "Porto, Portugal",
+    care_instructions: "Machine wash cold inside out. Dry flat.",
+    base_price_cents: 42000,
+    currency: "USD",
+    featured: true,
+    is_active: true,
+    model_url: null,
+    model_archetype: "hoodie",
+    default_finish: "cotton-fleece",
+    edition_size: 200,
+    specs: [
+      { label: "Fabric Weight", value: "560 GSM heavyweight loopback cotton" },
+      { label: "Hood", value: "Double-layer self-lined architectural hood" },
+      { label: "Hardware", value: "Brushed steel custom drawstring aglets" },
+      { label: "Fit", value: "Boxy dropped shoulder, cropped rib waist" },
+    ],
+    created_at: STAMP,
+    updated_at: STAMP,
+  },
+  {
+    id: "22222222-2222-4222-8222-222222222208",
+    category_id: "11111111-1111-4111-8111-111111111105",
+    sku: "KH-PT-08",
+    name: "Wide Cargo Pants 08",
+    slug: "wide-cargo-pants-08",
+    subtitle: "Pleated Technical Twill Trousers",
+    description:
+      "Tailored wide-leg trousers cut from crisp Japanese cotton-nylon twill with double front pleats, structured waistband with brushed titanium buckle, belt loops, and gusseted matte cargo flap pockets.",
+    material_composition: "70% Combed Cotton, 30% Technical Nylon Twill",
+    gsm_weight: "340 GSM",
+    origin: "Okayama, Japan",
+    care_instructions: "Cold gentle wash or dry clean.",
+    base_price_cents: 54000,
+    currency: "USD",
+    featured: true,
+    is_active: true,
+    model_url: null,
+    model_archetype: "pants",
+    default_finish: "heavy-twill",
+    edition_size: 160,
+    specs: [
+      { label: "Silhouette", value: "Full wide-leg drape with knee articulation" },
+      { label: "Closure", value: "Concealed hook-bar & titanium waist buckle" },
+      { label: "Pockets", value: "Twin pleated cargo pockets + rear welt" },
+      { label: "Finish", value: "Enzyme stone-washed matte handfeel" },
+    ],
+    created_at: STAMP,
+    updated_at: STAMP,
+  },
+  {
+    id: "22222222-2222-4222-8222-222222222209",
+    category_id: "11111111-1111-4111-8111-111111111105",
+    sku: "KH-SH-09",
+    name: "Poplin Overshirt 09",
+    slug: "poplin-overshirt-09",
+    subtitle: "Structured Boxy Cotton Shirt",
+    description:
+      "A crisp architectural short-sleeve overshirt sewn from high-density long-staple cotton poplin. Detailed with a sharp folded point collar, concealed matte horn button placket, tailored chest pocket, and curved shirttail hem.",
+    material_composition: "100% High-Density Long-Staple Cotton Poplin",
+    gsm_weight: "195 GSM",
+    origin: "Milan, Italy",
+    care_instructions: "Machine wash cold. Warm steam iron.",
+    base_price_cents: 36000,
+    currency: "USD",
+    featured: true,
+    is_active: true,
+    model_url: null,
+    model_archetype: "shirt",
+    default_finish: "crisp-poplin",
+    edition_size: 180,
+    specs: [
+      { label: "Weave", value: "120/2 tightly spun Italian cotton poplin" },
+      { label: "Buttons", value: "Natural matte dark horn buttons" },
+      { label: "Collar", value: "Reinforced structured point collar" },
+      { label: "Fit", value: "Relaxed architectural boxy cut" },
+    ],
+    created_at: STAMP,
+    updated_at: STAMP,
+  },
 ];
 
 const SEED_IMAGES: ProductImageRecord[] = [
@@ -328,6 +433,36 @@ const SEED_IMAGES: ProductImageRecord[] = [
     is_primary: true,
     created_at: STAMP,
   },
+  {
+    id: "33333333-3333-4333-8333-333333333308",
+    product_id: "22222222-2222-4222-8222-222222222207",
+    url: "/images/capsule-hoodie.jpg",
+    alt_text: "Heavyweight Hoodie 07 in Washed Charcoal Fleece",
+    finish_key: "cotton-fleece",
+    sort_order: 0,
+    is_primary: true,
+    created_at: STAMP,
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333309",
+    product_id: "22222222-2222-4222-8222-222222222208",
+    url: "/images/capsule-pants.jpg",
+    alt_text: "Wide Cargo Pants 08 in Washed Black Twill",
+    finish_key: "heavy-twill",
+    sort_order: 0,
+    is_primary: true,
+    created_at: STAMP,
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333310",
+    product_id: "22222222-2222-4222-8222-222222222209",
+    url: "/images/capsule-shirt.jpg",
+    alt_text: "Poplin Overshirt 09 in Bone Cotton Poplin",
+    finish_key: "crisp-poplin",
+    sort_order: 0,
+    is_primary: true,
+    created_at: STAMP,
+  },
 ];
 
 function mkVariant(
@@ -394,6 +529,27 @@ const SEED_VARIANTS: ProductVariantRecord[] = [
   mkVariant("44444444-4444-4444-8444-444444444426", "22222222-2222-4222-8222-222222222206", "KH-AS-06-CO-S", "Coral Oxide", "#B34636", "crimson-oxide", "S", 6, null, { roughness: 0.32, metalness: 0.48, clearcoat: 0.6 }),
   mkVariant("44444444-4444-4444-8444-444444444427", "22222222-2222-4222-8222-222222222206", "KH-AS-06-CO-M", "Coral Oxide", "#B34636", "crimson-oxide", "M", 8, null, { roughness: 0.32, metalness: 0.48, clearcoat: 0.6 }),
   mkVariant("44444444-4444-4444-8444-444444444428", "22222222-2222-4222-8222-222222222206", "KH-AS-06-OB-L", "Carbon Black", "#1B1F26", "obsidian-wool", "L", 5, null, { roughness: 0.35, metalness: 0.52, clearcoat: 0.5 }),
+
+  // Heavyweight Hoodie 07
+  mkVariant("44444444-4444-4444-8444-444444444429", "22222222-2222-4222-8222-222222222207", "KH-HD-07-CF-S", "Washed Charcoal", "#2b2c30", "cotton-fleece", "S", 14, null, { roughness: 0.96, metalness: 0, sheen: 0.48 }),
+  mkVariant("44444444-4444-4444-8444-444444444430", "22222222-2222-4222-8222-222222222207", "KH-HD-07-CF-M", "Washed Charcoal", "#2b2c30", "cotton-fleece", "M", 18, null, { roughness: 0.96, metalness: 0, sheen: 0.48 }),
+  mkVariant("44444444-4444-4444-8444-444444444431", "22222222-2222-4222-8222-222222222207", "KH-HD-07-CF-L", "Washed Charcoal", "#2b2c30", "cotton-fleece", "L", 12, null, { roughness: 0.96, metalness: 0, sheen: 0.48 }),
+  mkVariant("44444444-4444-4444-8444-444444444432", "22222222-2222-4222-8222-222222222207", "KH-HD-07-WB-M", "Warm Bone", "#d4ccc0", "warm-bone", "M", 10, null, { roughness: 0.94, metalness: 0, sheen: 0.38 }),
+  mkVariant("44444444-4444-4444-8444-444444444433", "22222222-2222-4222-8222-222222222207", "KH-HD-07-OL-L", "Stone Olive", "#4d5243", "olive-earth", "L", 8, null, { roughness: 0.92, metalness: 0, sheen: 0.35 }),
+
+  // Wide Cargo Pants 08
+  mkVariant("44444444-4444-4444-8444-444444444434", "22222222-2222-4222-8222-222222222208", "KH-PT-08-HT-S", "Washed Black", "#1b1c1f", "heavy-twill", "S", 11, null, { roughness: 0.88, metalness: 0.02, sheen: 0.32 }),
+  mkVariant("44444444-4444-4444-8444-444444444435", "22222222-2222-4222-8222-222222222208", "KH-PT-08-HT-M", "Washed Black", "#1b1c1f", "heavy-twill", "M", 15, null, { roughness: 0.88, metalness: 0.02, sheen: 0.32 }),
+  mkVariant("44444444-4444-4444-8444-444444444436", "22222222-2222-4222-8222-222222222208", "KH-PT-08-HT-L", "Washed Black", "#1b1c1f", "heavy-twill", "L", 9, null, { roughness: 0.88, metalness: 0.02, sheen: 0.32 }),
+  mkVariant("44444444-4444-4444-8444-444444444437", "22222222-2222-4222-8222-222222222208", "KH-PT-08-OL-M", "Stone Olive", "#4d5243", "olive-earth", "M", 7, null, { roughness: 0.9, metalness: 0.02, sheen: 0.35 }),
+  mkVariant("44444444-4444-4444-8444-444444444438", "22222222-2222-4222-8222-222222222208", "KH-PT-08-SN-L", "Midnight Navy", "#162840", "slate-navy", "L", 6, null, { roughness: 0.86, metalness: 0.04, sheen: 0.4 }),
+
+  // Poplin Overshirt 09
+  mkVariant("44444444-4444-4444-8444-444444444439", "22222222-2222-4222-8222-222222222209", "KH-SH-09-CP-S", "Bone Poplin", "#dcd6cb", "crisp-poplin", "S", 13, null, { roughness: 0.78, metalness: 0, sheen: 0.25 }),
+  mkVariant("44444444-4444-4444-8444-444444444440", "22222222-2222-4222-8222-222222222209", "KH-SH-09-CP-M", "Bone Poplin", "#dcd6cb", "crisp-poplin", "M", 16, null, { roughness: 0.78, metalness: 0, sheen: 0.25 }),
+  mkVariant("44444444-4444-4444-8444-444444444441", "22222222-2222-4222-8222-222222222209", "KH-SH-09-CP-L", "Bone Poplin", "#dcd6cb", "crisp-poplin", "L", 10, null, { roughness: 0.78, metalness: 0, sheen: 0.25 }),
+  mkVariant("44444444-4444-4444-8444-444444444442", "22222222-2222-4222-8222-222222222209", "KH-SH-09-OB-M", "Obsidian Black", "#14171d", "obsidian-wool", "M", 11, null, { roughness: 0.8, metalness: 0.02, sheen: 0.28 }),
+  mkVariant("44444444-4444-4444-8444-444444444443", "22222222-2222-4222-8222-222222222209", "KH-SH-09-SN-M", "Midnight Navy", "#162840", "slate-navy", "M", 8, null, { roughness: 0.8, metalness: 0.04, sheen: 0.35 }),
 ];
 
 export function buildSeedProductsWithDetails(): ProductWithDetails[] {

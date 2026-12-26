@@ -250,7 +250,7 @@ export function AdminDashboardClient({
   }
 
   return (
-    <div className="pt-24 pb-24 bg-alabaster min-h-screen">
+    <div className="pt-24 pb-24 bg-alabaster text-ink min-h-screen">
       <div className="khora-container space-y-10">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-sand-dark pb-6">
@@ -434,6 +434,9 @@ export function AdminDashboardClient({
                   <option value="shell">3D: Shell</option>
                   <option value="cape">3D: Cape</option>
                   <option value="knit">3D: Knit</option>
+                  <option value="hoodie">3D: Hoodie</option>
+                  <option value="pants">3D: Cargo Pants</option>
+                  <option value="shirt">3D: Overshirt</option>
                 </select>
                 <select
                   value={pFinish}
@@ -445,6 +448,10 @@ export function AdminDashboardClient({
                   <option value="slate-navy">Midnight Navy</option>
                   <option value="crimson-oxide">Coral Oxide</option>
                   <option value="void-slate">Void Slate</option>
+                  <option value="cotton-fleece">Washed Cotton Fleece</option>
+                  <option value="heavy-twill">Washed Black Twill</option>
+                  <option value="crisp-poplin">Bone Cotton Poplin</option>
+                  <option value="olive-earth">Stone Olive</option>
                 </select>
               </div>
 

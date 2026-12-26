@@ -12,32 +12,30 @@ export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   if (!isSupabaseConfigured()) {
     return (
-      <div className="pt-28 pb-24 bg-alabaster min-h-screen">
+      <div className="pt-28 pb-24 min-h-screen text-alabaster">
         <div className="khora-container max-w-2xl">
-          <div className="bg-paper border border-sand-dark p-10 space-y-5">
-            <SectionLabel>Client Portal</SectionLabel>
-            <h1 className="font-serif text-4xl text-ink">
-              Supabase Connection Pending
-            </h1>
-            <p className="text-sm text-ink-muted leading-relaxed">
+          <div className="khora-glass-strong p-10 space-y-5">
+            <SectionLabel tone="dark">Client Portal</SectionLabel>
+            <h1 className="font-serif text-4xl">Supabase Connection Pending</h1>
+            <p className="text-sm text-alabaster/70 leading-relaxed">
               Account authentication, saved addresses, and order history connect
               directly to Supabase PostgreSQL with Row Level Security. Configure
               your environment keys in{" "}
-              <code className="font-mono text-xs bg-sand px-1.5 py-0.5">
+              <code className="font-mono text-xs bg-alabaster/10 px-1.5 py-0.5">
                 .env.local
               </code>{" "}
               and apply the migrations inside{" "}
-              <code className="font-mono text-xs bg-sand px-1.5 py-0.5">
+              <code className="font-mono text-xs bg-alabaster/10 px-1.5 py-0.5">
                 supabase/migrations/
               </code>
               .
             </p>
             <div className="flex gap-3 pt-2">
               <Link href="/collections">
-                <Button variant="primary">Explore Collections</Button>
+                <Button variant="coral">Explore Collections</Button>
               </Link>
               <Link href="/auth">
-                <Button variant="outline">Auth Portal</Button>
+                <Button variant="outline-light">Auth Portal</Button>
               </Link>
             </div>
           </div>
@@ -69,15 +67,15 @@ export default async function AccountPage() {
   const orderList = (orders as OrderWithItems[]) ?? [];
 
   return (
-    <div className="pt-28 pb-24 bg-alabaster min-h-screen">
+    <div className="pt-28 pb-24 min-h-screen text-alabaster">
       <div className="khora-container space-y-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-sand-dark pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-alabaster/12 pb-6">
           <div className="space-y-2">
-            <SectionLabel>Client Portal</SectionLabel>
-            <h1 className="font-serif text-4xl sm:text-5xl text-ink">
+            <SectionLabel tone="dark">Client Portal</SectionLabel>
+            <h1 className="font-serif text-4xl sm:text-5xl">
               {profile?.full_name || user.email}
             </h1>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-subtle">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-alabaster/55">
               {user.email} · Role: {profile?.role ?? "customer"}
             </p>
           </div>
@@ -94,17 +92,17 @@ export default async function AccountPage() {
         </div>
 
         <div className="space-y-6">
-          <h2 className="font-serif text-3xl text-ink">Order History</h2>
+          <h2 className="font-serif text-3xl">Order History</h2>
 
           {orderList.length === 0 ? (
-            <div className="bg-paper border border-sand-dark p-12 text-center space-y-4">
-              <p className="font-serif text-2xl text-ink">No acquisitions yet</p>
-              <p className="text-sm text-ink-muted">
+            <div className="khora-glass p-12 text-center space-y-4">
+              <p className="font-serif text-2xl">No acquisitions yet</p>
+              <p className="text-sm text-alabaster/65">
                 Once you place an order, your numbered edition records will
                 appear here.
               </p>
               <Link href="/collections">
-                <Button variant="primary" size="sm">
+                <Button variant="coral" size="sm">
                   Explore Archive
                 </Button>
               </Link>
@@ -112,24 +110,21 @@ export default async function AccountPage() {
           ) : (
             <div className="space-y-4">
               {orderList.map((order) => (
-                <div
-                  key={order.id}
-                  className="bg-paper border border-sand-dark p-6 space-y-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-dark pb-4">
+                <div key={order.id} className="khora-glass-strong p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-alabaster/12 pb-4">
                     <div>
-                      <p className="font-mono text-xs font-medium text-ink">
+                      <p className="font-mono text-xs font-medium">
                         {order.order_number}
                       </p>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-subtle">
+                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-alabaster/50">
                         {new Date(order.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-2.5 py-1 bg-sand font-mono text-[9px] uppercase tracking-[0.2em] text-ink">
+                      <span className="px-2.5 py-1 bg-alabaster/10 font-mono text-[9px] uppercase tracking-[0.2em]">
                         {order.status}
                       </span>
-                      <span className="font-mono text-sm font-medium text-ink">
+                      <span className="font-mono text-sm font-medium">
                         {formatCurrency(order.total_cents, order.currency)}
                       </span>
                     </div>
@@ -138,13 +133,13 @@ export default async function AccountPage() {
                     {order.items.map((item) => (
                       <li
                         key={item.id}
-                        className="flex justify-between text-ink-muted"
+                        className="flex justify-between text-alabaster/70"
                       >
                         <span>
                           {item.product_name} — {item.variant_label} ×{" "}
                           {item.quantity}
                         </span>
-                        <span className="font-mono text-xs text-ink">
+                        <span className="font-mono text-xs text-alabaster">
                           {formatCurrency(item.line_total_cents)}
                         </span>
                       </li>

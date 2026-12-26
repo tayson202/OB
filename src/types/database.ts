@@ -8,7 +8,14 @@ export type OrderStatus =
   | "cancelled";
 export type PaymentMethod = "cod" | "card" | "wire";
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded";
-export type GarmentArchetype = "trench" | "shell" | "cape" | "knit";
+export type GarmentArchetype =
+  | "trench"
+  | "shell"
+  | "cape"
+  | "knit"
+  | "hoodie"
+  | "pants"
+  | "shirt";
 export type ViewingStatus = "requested" | "confirmed" | "completed" | "cancelled";
 
 export interface MaterialParams {

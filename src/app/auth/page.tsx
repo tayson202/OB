@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 import { AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/utils";
@@ -78,29 +77,32 @@ function AuthFormInner() {
   }
 
   return (
-    <div className="bg-paper border border-sand-dark p-8 sm:p-10 space-y-7">
-      <div className="space-y-2 border-b border-sand-dark pb-5">
-        <SectionLabel>Client Portal</SectionLabel>
-        <h1 className="font-serif text-4xl text-ink">
+    <div className="khora-glass-strong p-8 sm:p-10 space-y-7 text-alabaster">
+      <div className="space-y-2 border-b border-alabaster/12 pb-5">
+        <SectionLabel tone="dark">Client Portal</SectionLabel>
+        <h1 className="font-serif text-4xl">
           {mode === "signin" ? "Welcome Back" : "Create Account"}
         </h1>
       </div>
 
       {!configured && (
-        <div className="p-4 bg-sand/70 border border-sand-dark flex items-start gap-3 text-xs text-ink-muted">
+        <div className="p-4 bg-alabaster/6 border border-alabaster/14 flex items-start gap-3 text-xs text-alabaster/70">
           <AlertCircle className="w-4 h-4 text-coral shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             Running in local preview mode. Copy{" "}
-            <code className="font-mono text-[11px] bg-paper px-1">.env.example</code>{" "}
+            <code className="font-mono text-[11px] bg-alabaster/10 px-1">
+              .env.example
+            </code>{" "}
             to{" "}
-            <code className="font-mono text-[11px] bg-paper px-1">.env.local</code>{" "}
-            with your Supabase project keys to enable live authentication and
-            PostgreSQL persistence.
+            <code className="font-mono text-[11px] bg-alabaster/10 px-1">
+              .env.local
+            </code>{" "}
+            with your Supabase keys to enable live authentication.
           </p>
         </div>
       )}
 
-      <div className="grid grid-cols-2 border border-sand-dark">
+      <div className="grid grid-cols-2 border border-alabaster/15">
         <button
           type="button"
           onClick={() => {
@@ -110,8 +112,8 @@ function AuthFormInner() {
           }}
           className={`h-10 font-mono text-[10px] uppercase tracking-[0.2em] cursor-pointer ${
             mode === "signin"
-              ? "bg-navy text-alabaster"
-              : "bg-paper text-ink-muted"
+              ? "bg-coral text-alabaster"
+              : "text-alabaster/60 hover:text-alabaster"
           }`}
         >
           Sign In
@@ -125,8 +127,8 @@ function AuthFormInner() {
           }}
           className={`h-10 font-mono text-[10px] uppercase tracking-[0.2em] cursor-pointer ${
             mode === "signup"
-              ? "bg-navy text-alabaster"
-              : "bg-paper text-ink-muted"
+              ? "bg-coral text-alabaster"
+              : "text-alabaster/60 hover:text-alabaster"
           }`}
         >
           Register
@@ -136,7 +138,7 @@ function AuthFormInner() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {mode === "signup" && (
           <div>
-            <label className="block font-mono text-[9px] uppercase tracking-[0.18em] text-ink-subtle mb-1.5">
+            <label className="block font-mono text-[9px] uppercase tracking-[0.18em] text-alabaster/55 mb-1.5">
               Full Name
             </label>
             <input
@@ -144,12 +146,12 @@ function AuthFormInner() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Claire Laurent"
-              className="w-full h-11 px-4 border border-sand-dark bg-alabaster/40 text-sm outline-none focus:border-navy"
+              className="w-full h-11 px-4 khora-input-dark text-sm"
             />
           </div>
         )}
         <div>
-          <label className="block font-mono text-[9px] uppercase tracking-[0.18em] text-ink-subtle mb-1.5">
+          <label className="block font-mono text-[9px] uppercase tracking-[0.18em] text-alabaster/55 mb-1.5">
             Email Address
           </label>
           <input
@@ -158,11 +160,11 @@ function AuthFormInner() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="client@domain.com"
-            className="w-full h-11 px-4 border border-sand-dark bg-alabaster/40 text-sm outline-none focus:border-navy"
+            className="w-full h-11 px-4 khora-input-dark text-sm"
           />
         </div>
         <div>
-          <label className="block font-mono text-[9px] uppercase tracking-[0.18em] text-ink-subtle mb-1.5">
+          <label className="block font-mono text-[9px] uppercase tracking-[0.18em] text-alabaster/55 mb-1.5">
             Password
           </label>
           <input
@@ -172,24 +174,24 @@ function AuthFormInner() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full h-11 px-4 border border-sand-dark bg-alabaster/40 text-sm outline-none focus:border-navy"
+            className="w-full h-11 px-4 khora-input-dark text-sm"
           />
         </div>
 
         {error && (
-          <p className="p-3 bg-coral/10 border border-coral/30 font-mono text-[10px] text-coral leading-relaxed">
+          <p className="p-3 bg-coral/15 border border-coral/40 font-mono text-[10px] text-coral leading-relaxed">
             {error}
           </p>
         )}
         {message && (
-          <p className="p-3 bg-sand/70 border border-sand-dark font-mono text-[10px] text-ink leading-relaxed">
+          <p className="p-3 bg-alabaster/8 border border-alabaster/20 font-mono text-[10px] text-alabaster leading-relaxed">
             {message}
           </p>
         )}
 
         <Button
           type="submit"
-          variant="primary"
+          variant="coral"
           size="lg"
           className="w-full"
           disabled={loading}
@@ -205,7 +207,7 @@ function AuthFormInner() {
         </Button>
       </form>
 
-      <div className="flex items-center justify-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-subtle">
+      <div className="flex items-center justify-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-alabaster/45">
         <ShieldCheck className="w-3.5 h-3.5 text-coral" />
         <span>Secured by Supabase Auth &amp; Row Level Security</span>
       </div>
@@ -215,7 +217,7 @@ function AuthFormInner() {
 
 export default function AuthPage() {
   return (
-    <div className="pt-28 pb-24 bg-alabaster min-h-screen">
+    <div className="pt-28 pb-24 min-h-screen">
       <div className="khora-container max-w-md">
         <Suspense fallback={null}>
           <AuthFormInner />

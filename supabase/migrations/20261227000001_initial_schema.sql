@@ -22,7 +22,15 @@ create type public.order_status as enum (
 );
 create type public.payment_method as enum ('cod', 'card', 'wire');
 create type public.payment_status as enum ('unpaid', 'pending', 'paid', 'refunded');
-create type public.garment_archetype as enum ('trench', 'shell', 'cape', 'knit');
+create type public.garment_archetype as enum (
+  'trench',
+  'shell',
+  'cape',
+  'knit',
+  'hoodie',
+  'pants',
+  'shirt'
+);
 create type public.viewing_status as enum ('requested', 'confirmed', 'completed', 'cancelled');
 
 -- Generic updated_at trigger function

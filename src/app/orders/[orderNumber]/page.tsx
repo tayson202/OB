@@ -19,7 +19,6 @@ interface OrderReceipt {
   customer_phone: string;
   payment_method: string;
   payment_instructions?: string;
-  mode?: string;
   shipping_address?: {
     line1: string;
     line2?: string;
@@ -40,7 +39,7 @@ interface OrderReceipt {
 export default function OrderConfirmationPage() {
   const params = useParams<{ orderNumber: string }>();
   const orderNumber = params?.orderNumber ?? "";
-  const [receipt, setReceipt] = useState<OrderReceipt | null>(() => {
+  const [receipt] = useState<OrderReceipt | null>(() => {
     if (typeof window === "undefined" || !orderNumber) return null;
     try {
       const raw = sessionStorage.getItem(`khora-order-${orderNumber}`);
@@ -49,21 +48,20 @@ export default function OrderConfirmationPage() {
       return null;
     }
   });
-  void setReceipt;
 
   return (
-    <div className="pt-28 pb-24 bg-alabaster min-h-screen">
+    <div className="pt-28 pb-24 min-h-screen text-alabaster">
       <div className="khora-container max-w-2xl">
-        <div className="bg-paper border border-sand-dark p-8 sm:p-12 space-y-8">
-          <div className="flex items-start gap-4 border-b border-sand-dark pb-6">
+        <div className="khora-glass-strong p-8 sm:p-12 space-y-8">
+          <div className="flex items-start gap-4 border-b border-alabaster/12 pb-6">
             <CheckCircle2 className="w-8 h-8 text-coral shrink-0 mt-0.5" />
             <div className="space-y-2">
-              <SectionLabel>Acquisition Confirmed</SectionLabel>
-              <h1 className="font-serif text-4xl sm:text-5xl text-ink leading-tight">
+              <SectionLabel tone="dark">Acquisition Confirmed</SectionLabel>
+              <h1 className="font-serif text-4xl sm:text-5xl leading-tight">
                 Thank you for your order.
               </h1>
-              <p className="font-mono text-xs text-ink-muted">
-                Reference: <strong className="text-ink">{orderNumber}</strong>
+              <p className="font-mono text-xs text-alabaster/65">
+                Reference: <strong className="text-alabaster">{orderNumber}</strong>
               </p>
             </div>
           </div>
@@ -72,24 +70,23 @@ export default function OrderConfirmationPage() {
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
                 <div className="space-y-1">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-subtle">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-alabaster/45">
                     Client
                   </p>
-                  <p className="text-ink font-medium">{receipt.customer_name}</p>
-                  <p className="text-ink-muted">{receipt.email}</p>
-                  <p className="text-ink-muted">{receipt.customer_phone}</p>
+                  <p className="font-medium">{receipt.customer_name}</p>
+                  <p className="text-alabaster/65">{receipt.email}</p>
+                  <p className="text-alabaster/65">{receipt.customer_phone}</p>
                 </div>
-
                 {receipt.shipping_address && (
                   <div className="space-y-1">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-subtle">
+                    <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-alabaster/45">
                       Delivery Address
                     </p>
-                    <p className="text-ink">{receipt.shipping_address.line1}</p>
+                    <p>{receipt.shipping_address.line1}</p>
                     {receipt.shipping_address.line2 && (
-                      <p className="text-ink">{receipt.shipping_address.line2}</p>
+                      <p>{receipt.shipping_address.line2}</p>
                     )}
-                    <p className="text-ink-muted">
+                    <p className="text-alabaster/65">
                       {receipt.shipping_address.city}{" "}
                       {receipt.shipping_address.state_province}{" "}
                       {receipt.shipping_address.postal_code},{" "}
@@ -100,74 +97,62 @@ export default function OrderConfirmationPage() {
               </div>
 
               {receipt.items && receipt.items.length > 0 && (
-                <div className="border-t border-sand-dark pt-5 space-y-3">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-subtle">
-                    Garments Reserved
-                  </p>
-                  <ul className="divide-y divide-sand-dark">
-                    {receipt.items.map((item) => (
-                      <li
-                        key={item.sku}
-                        className="py-3 flex justify-between gap-4 text-sm"
-                      >
-                        <div>
-                          <p className="font-serif text-lg text-ink">
-                            {item.product_name}
-                          </p>
-                          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-subtle">
-                            {item.variant_label} · Qty {item.quantity}
-                          </p>
-                        </div>
-                        <span className="font-mono text-xs text-ink">
-                          {formatCurrency(item.line_total_cents)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="divide-y divide-alabaster/10 border-t border-alabaster/12 pt-4">
+                  {receipt.items.map((item) => (
+                    <li key={item.sku} className="py-3 flex justify-between gap-4 text-sm">
+                      <div>
+                        <p className="font-serif text-lg">{item.product_name}</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-alabaster/50">
+                          {item.variant_label} · Qty {item.quantity}
+                        </p>
+                      </div>
+                      <span className="font-mono text-xs">
+                        {formatCurrency(item.line_total_cents)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
 
-              <div className="border-t border-sand-dark pt-5 space-y-2 text-xs">
-                <div className="flex justify-between text-ink-muted">
+              <div className="border-t border-alabaster/12 pt-4 space-y-2 text-xs">
+                <div className="flex justify-between text-alabaster/65">
                   <span>Subtotal</span>
-                  <span className="font-mono text-ink">
+                  <span className="font-mono text-alabaster">
                     {formatCurrency(receipt.subtotal_cents)}
                   </span>
                 </div>
-                <div className="flex justify-between text-ink-muted">
+                <div className="flex justify-between text-alabaster/65">
                   <span>Courier</span>
-                  <span className="font-mono text-ink">
+                  <span className="font-mono text-alabaster">
                     {receipt.shipping_cents === 0
                       ? "COMPLIMENTARY"
                       : formatCurrency(receipt.shipping_cents)}
                   </span>
                 </div>
-                <div className="flex justify-between text-ink-muted">
+                <div className="flex justify-between text-alabaster/65">
                   <span>Tax</span>
-                  <span className="font-mono text-ink">
+                  <span className="font-mono text-alabaster">
                     {formatCurrency(receipt.tax_cents)}
                   </span>
                 </div>
-                <div className="flex justify-between pt-2.5 border-t border-sand-dark font-medium text-base text-ink">
+                <div className="flex justify-between pt-2.5 border-t border-alabaster/12 font-medium text-base">
                   <span className="font-mono text-[10px] uppercase tracking-[0.2em]">
                     Total Due (COD)
                   </span>
-                  <span className="font-mono">
-                    {formatCurrency(receipt.total_cents)}
-                  </span>
+                  <span className="font-mono">{formatCurrency(receipt.total_cents)}</span>
                 </div>
               </div>
 
-              <div className="p-4 bg-sand/60 border border-sand-dark flex items-start gap-3">
+              <div className="p-4 bg-alabaster/6 border border-alabaster/12 flex items-start gap-3">
                 <PackageCheck className="w-5 h-5 text-coral shrink-0 mt-0.5" />
-                <p className="text-xs text-ink-muted leading-relaxed">
+                <p className="text-xs text-alabaster/70 leading-relaxed">
                   {receipt.payment_instructions ??
                     "Payment will be collected upon insured courier delivery."}
                 </p>
               </div>
             </>
           ) : (
-            <p className="text-sm text-ink-muted leading-relaxed">
+            <p className="text-sm text-alabaster/70 leading-relaxed">
               Your order reference <strong>{orderNumber}</strong> has been
               recorded. Signed-in clients can view complete historical receipts
               inside their account portal.
@@ -176,13 +161,13 @@ export default function OrderConfirmationPage() {
 
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href="/collections">
-              <Button variant="primary" size="md">
-                <span>Return to Archive</span>
+              <Button variant="coral" size="md">
+                <span>Return to Sanctuary</span>
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
             <Link href="/account">
-              <Button variant="outline" size="md">
+              <Button variant="outline-light" size="md">
                 View Account Orders
               </Button>
             </Link>

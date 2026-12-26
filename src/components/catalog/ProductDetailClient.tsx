@@ -1,23 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Box,
   Check,
   ImageIcon,
+  Move3d,
   RotateCw,
   ShieldCheck,
   ShoppingBag,
   Truck,
+  X,
 } from "lucide-react";
 import type { ProductWithDetails } from "@/types/database";
-import { LazyGarmentScene } from "@/components/three/LazyGarmentScene";
 import type { CameraAngle } from "@/components/three/GarmentScene";
-import type { EnvironmentMode } from "@/components/three/materialPresets";
+import { useGlobalSceneStore } from "@/engine/GlobalSceneManager";
+import { worldStateRef, type WorldEnvironment } from "@/engine/worldState";
 import { Button } from "@/components/ui/Button";
 import { useCartStore } from "@/lib/store/cart";
 import { useUIStore } from "@/lib/store/ui";
@@ -38,6 +39,18 @@ export function ProductDetailClient({
   product: ProductWithDetails;
   relatedProducts: ProductWithDetails[];
 }) {
+  const {
+    activeEnvironment,
+    cameraAngle,
+    turntableDeg,
+    autoRotate,
+    setActiveProduct,
+    setEnvironment,
+    setCameraAngle,
+    setTurntableDeg,
+    setAutoRotate,
+  } = useGlobalSceneStore();
+
   const uniqueFinishes = useMemo(() => {
     const map = new Map<
       string,
@@ -67,15 +80,8 @@ export function ProductDetailClient({
     uniqueFinishes[0]?.finish_key ??
     "obsidian-wool";
 
-  const [viewMode, setViewMode] = useState<"3d" | "photo">("3d");
-  const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [selectedFinishKey, setSelectedFinishKey] = useState(initialFinish);
-  const [environment, setEnvironment] = useState<EnvironmentMode>(
-    product.model_archetype === "shell" ? "chrome" : "obsidian"
-  );
-  const [cameraAngle, setCameraAngle] = useState<CameraAngle>("hero");
-  const [rotationDeg, setRotationDeg] = useState(0);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   const sizesForFinish = useMemo(
     () => product.variants.filter((v) => v.finish_key === selectedFinishKey),
@@ -101,6 +107,20 @@ export function ProductDetailClient({
 
   const addItem = useCartStore((s) => s.addItem);
   const { openCart, pushToast } = useUIStore();
+
+  // Bind this product directly into the global persistent WebGL Studio Chamber!
+  useEffect(() => {
+    setActiveProduct({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      archetype: product.model_archetype,
+      finishKey: activeFinish?.finish_key ?? product.default_finish,
+      colorHex: activeFinish?.color_hex,
+      modelUrl: product.model_url,
+      materialParams: activeFinish?.material_params,
+    });
+  }, [product, activeFinish, setActiveProduct]);
 
   function handleAddToBag() {
     if (!activeVariant || activeVariant.stock_quantity <= 0) return;
@@ -137,224 +157,150 @@ export function ProductDetailClient({
   }
 
   return (
-    <div className="pt-24 pb-24 bg-alabaster min-h-screen">
+    <div className="pt-24 pb-24 min-h-screen text-alabaster">
       <div className="khora-container">
-        {/* Breadcrumb */}
-        <Link
-          href="/collections"
-          className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted hover:text-ink mb-8 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Collections</span>
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <Link
+            href="/collections"
+            className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-alabaster/70 hover:text-coral transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Sanctuary</span>
+          </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Studio / Gallery Column */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="bg-paper border border-sand-dark">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-sand-dark">
-                <div className="inline-flex border border-sand-dark">
-                  <button
-                    onClick={() => setViewMode("3d")}
-                    className={cn(
-                      "px-3 py-1.5 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] cursor-pointer",
-                      viewMode === "3d"
-                        ? "bg-navy text-alabaster"
-                        : "bg-paper text-ink-muted hover:text-ink"
-                    )}
-                  >
-                    <Box className="w-3 h-3" />
-                    <span>3D Studio</span>
-                  </button>
-                  <button
-                    onClick={() => setViewMode("photo")}
-                    className={cn(
-                      "px-3 py-1.5 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] cursor-pointer",
-                      viewMode === "photo"
-                        ? "bg-navy text-alabaster"
-                        : "bg-paper text-ink-muted hover:text-ink"
-                    )}
-                  >
-                    <ImageIcon className="w-3 h-3" />
-                    <span>Editorial ({product.images.length})</span>
-                  </button>
-                </div>
+          <button
+            onClick={() => setGalleryOpen(true)}
+            className="khora-glass-soft px-3.5 py-2 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-alabaster cursor-pointer hover:border-coral"
+          >
+            <ImageIcon className="w-3.5 h-3.5 text-coral" />
+            <span>Editorial Photography ({product.images.length})</span>
+          </button>
+        </div>
 
-                {viewMode === "3d" && (
-                  <div className="flex items-center gap-1.5">
-                    {(["obsidian", "chrome", "atelier"] as EnvironmentMode[]).map(
-                      (mode) => (
-                        <button
-                          key={mode}
-                          onClick={() => setEnvironment(mode)}
-                          className={cn(
-                            "px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em] border cursor-pointer",
-                            environment === mode
-                              ? "border-coral bg-coral text-alabaster"
-                              : "border-sand-dark text-ink-muted hover:text-ink"
-                          )}
-                        >
-                          {mode}
-                        </button>
-                      )
-                    )}
-                  </div>
-                )}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left side is WIDE OPEN — frames the live 3D garment directly inside the global Canvas */}
+          <div
+            className="lg:col-span-7 min-h-[380px] lg:min-h-[72vh] flex flex-col justify-between cursor-grab active:cursor-grabbing"
+            onPointerDown={(e) => {
+              worldStateRef.isDragging = true;
+              worldStateRef.lastPointerX = e.clientX;
+              setAutoRotate(false);
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="khora-glass-soft px-3.5 py-1.5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-alabaster/80">
+                <Move3d className="w-3.5 h-3.5 text-coral" />
+                <span>Drag Directly to Rotate 360°</span>
               </div>
 
-              <div className="relative h-[440px] sm:h-[560px] lg:h-[620px] bg-obsidian overflow-hidden">
-                {viewMode === "3d" ? (
-                  <>
-                    <LazyGarmentScene
-                      archetype={product.model_archetype}
-                      modelUrl={product.model_url}
-                      finishKey={activeFinish?.finish_key ?? product.default_finish}
-                      colorHex={activeFinish?.color_hex}
-                      materialParams={activeFinish?.material_params}
-                      environment={environment}
-                      cameraAngle={cameraAngle}
-                      rotationDeg={rotationDeg}
-                      autoRotate={autoRotate}
-                      fallbackImage={
-                        product.images[0]?.url ?? "/images/capsule-obsidian.jpg"
-                      }
-                      fallbackAlt={product.name}
-                    />
-                    <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                      <div className="pointer-events-auto inline-flex bg-obsidian/75 backdrop-blur-md border border-alabaster/15 p-1">
-                        {ANGLES.map((a) => (
-                          <button
-                            key={a.key}
-                            onClick={() => setCameraAngle(a.key)}
-                            className={cn(
-                              "px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] cursor-pointer",
-                              cameraAngle === a.key
-                                ? "bg-coral text-alabaster"
-                                : "text-alabaster/70 hover:text-alabaster"
-                            )}
-                          >
-                            {a.label}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        onClick={() => setAutoRotate((v) => !v)}
-                        className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] bg-obsidian/75 text-alabaster border border-alabaster/20 cursor-pointer"
-                      >
-                        <RotateCw className="w-3 h-3" />
-                        <span>{autoRotate ? "Orbit On" : "Paused"}</span>
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <Image
-                    src={
-                      product.images[activeImgIdx]?.url ??
-                      "/images/capsule-obsidian.jpg"
-                    }
-                    alt={
-                      product.images[activeImgIdx]?.alt_text ?? product.name
-                    }
-                    fill
-                    className="object-cover"
-                  />
+              <div className="khora-glass-soft p-1 inline-flex gap-1">
+                {(["obsidian", "chrome", "atelier", "void"] as WorldEnvironment[]).map(
+                  (mode) => (
+                    <button
+                      key={mode}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEnvironment(mode);
+                      }}
+                      className={cn(
+                        "px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em] cursor-pointer",
+                        activeEnvironment === mode
+                          ? "bg-coral text-alabaster"
+                          : "text-alabaster/65 hover:text-alabaster"
+                      )}
+                    >
+                      {mode}
+                    </button>
+                  )
                 )}
               </div>
-
-              {viewMode === "3d" && (
-                <div className="px-5 py-4 border-t border-sand-dark flex items-center gap-4">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-subtle">
-                    360° Turntable
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={360}
-                    value={rotationDeg}
-                    onChange={(e) => {
-                      setAutoRotate(false);
-                      setRotationDeg(Number(e.target.value));
-                    }}
-                    className="khora-slider"
-                  />
-                  <span className="font-mono text-[10px] w-10 text-right">
-                    {rotationDeg}°
-                  </span>
-                </div>
-              )}
             </div>
 
-            {/* Thumbnail Strip */}
-            {product.images.length > 0 && (
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+            <div className="space-y-3 mt-auto">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="khora-glass p-1 inline-flex">
+                  {ANGLES.map((a) => (
+                    <button
+                      key={a.key}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCameraAngle(a.key);
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] cursor-pointer",
+                        cameraAngle === a.key
+                          ? "bg-coral text-alabaster"
+                          : "text-alabaster/70 hover:text-alabaster"
+                      )}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+
                 <button
-                  onClick={() => setViewMode("3d")}
-                  className={cn(
-                    "aspect-square border bg-obsidian text-alabaster flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors",
-                    viewMode === "3d"
-                      ? "border-coral ring-1 ring-coral"
-                      : "border-sand-dark hover:border-ink"
-                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAutoRotate(!autoRotate);
+                  }}
+                  className="khora-glass px-3 py-2 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-alabaster cursor-pointer"
                 >
-                  <Box className="w-5 h-5 text-coral" />
-                  <span className="font-mono text-[8px] uppercase tracking-[0.18em]">
-                    Live 3D
-                  </span>
+                  <RotateCw className="w-3 h-3 text-coral" />
+                  <span>{autoRotate ? "Orbit On" : "Paused"}</span>
                 </button>
-                {product.images.map((img, i) => (
-                  <button
-                    key={img.id}
-                    onClick={() => {
-                      setActiveImgIdx(i);
-                      setViewMode("photo");
-                    }}
-                    className={cn(
-                      "relative aspect-square border overflow-hidden cursor-pointer",
-                      viewMode === "photo" && activeImgIdx === i
-                        ? "border-coral ring-1 ring-coral"
-                        : "border-sand-dark hover:border-ink"
-                    )}
-                  >
-                    <Image
-                      src={img.url}
-                      alt={img.alt_text}
-                      fill
-                      className="object-cover"
-                    />
-                  </button>
-                ))}
               </div>
-            )}
+
+              <div className="khora-glass px-4 py-3 flex items-center gap-4 max-w-md">
+                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-alabaster/60 shrink-0">
+                  Turntable
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={360}
+                  value={turntableDeg}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onChange={(e) => {
+                    setAutoRotate(false);
+                    setTurntableDeg(Number(e.target.value));
+                  }}
+                  className="khora-slider"
+                />
+                <span className="font-mono text-[10px] w-9 text-right shrink-0">
+                  {turntableDeg}°
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Purchase & Specs Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-7">
-            <div className="border-b border-sand-dark pb-6 space-y-3">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ink-subtle">
+          {/* Right Translucent Glass Purchase & Specs Panel */}
+          <div className="lg:col-span-5 khora-glass-strong p-6 sm:p-8 space-y-6">
+            <div className="border-b border-alabaster/12 pb-5 space-y-2.5">
+              <div className="flex justify-between font-mono text-[9px] uppercase tracking-[0.22em] text-coral">
                 <span>
                   {product.category?.code ?? "01"} ·{" "}
                   {product.category?.name ?? "Archive"}
                 </span>
-                <span>{product.sku}</span>
+                <span className="text-alabaster/50">{product.sku}</span>
               </div>
-              <h1 className="font-serif text-4xl sm:text-5xl text-ink leading-[1.02]">
+              <h1 className="font-serif text-4xl sm:text-5xl text-alabaster leading-[1.0]">
                 {product.name}
               </h1>
-              <p className="text-sm text-ink-muted">{product.subtitle}</p>
-              <p className="font-mono text-2xl font-medium text-ink pt-1">
+              <p className="text-xs text-alabaster/65">{product.subtitle}</p>
+              <p className="font-mono text-2xl text-alabaster font-medium pt-1">
                 {formatCurrency(unitPriceCents, product.currency)}
               </p>
             </div>
 
-            <p className="text-sm text-ink-muted leading-relaxed">
+            <p className="text-sm text-alabaster/72 leading-relaxed">
               {product.description}
             </p>
 
             {/* Finish Selector */}
-            <div className="space-y-3">
-              <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.2em]">
-                <span className="text-ink-subtle">Material &amp; Finish</span>
-                <span className="text-ink font-medium">
+            <div className="space-y-2.5">
+              <div className="flex justify-between font-mono text-[9px] uppercase tracking-[0.2em]">
+                <span className="text-alabaster/50">Material &amp; Finish</span>
+                <span className="text-alabaster">
                   {activeFinish?.color_name}
                 </span>
               </div>
@@ -377,14 +323,14 @@ export function ProductDetailClient({
                         );
                       }}
                       className={cn(
-                        "inline-flex items-center gap-2 px-3.5 py-2.5 border font-mono text-[10px] uppercase tracking-[0.16em] cursor-pointer transition-all",
+                        "inline-flex items-center gap-2 px-3 py-2 border font-mono text-[9px] uppercase tracking-[0.16em] cursor-pointer",
                         selected
-                          ? "border-navy bg-sand/70 text-ink"
-                          : "border-sand-dark bg-paper text-ink-muted hover:border-ink"
+                          ? "border-coral bg-alabaster/12 text-alabaster"
+                          : "border-alabaster/15 text-alabaster/65 hover:border-alabaster/40"
                       )}
                     >
                       <span
-                        className="w-3 h-3 rounded-full border border-ink/25"
+                        className="w-2.5 h-2.5 rounded-full border border-alabaster/40"
                         style={{ backgroundColor: f.color_hex }}
                       />
                       <span>{f.color_name}</span>
@@ -395,18 +341,12 @@ export function ProductDetailClient({
             </div>
 
             {/* Size Selector */}
-            <div className="space-y-3">
-              <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.2em]">
-                <span className="text-ink-subtle">Size</span>
-                <span
-                  className={
-                    activeVariant && activeVariant.stock_quantity > 0
-                      ? "text-ink-muted"
-                      : "text-coral"
-                  }
-                >
+            <div className="space-y-2.5">
+              <div className="flex justify-between font-mono text-[9px] uppercase tracking-[0.2em]">
+                <span className="text-alabaster/50">Size</span>
+                <span className="text-alabaster/70">
                   {activeVariant && activeVariant.stock_quantity > 0
-                    ? `${activeVariant.stock_quantity} available in atelier`
+                    ? `${activeVariant.stock_quantity} available`
                     : "Out of stock"}
                 </span>
               </div>
@@ -420,10 +360,10 @@ export function ProductDetailClient({
                       disabled={out}
                       onClick={() => setSelectedSize(v.size)}
                       className={cn(
-                        "h-11 font-mono text-[11px] uppercase border cursor-pointer disabled:opacity-35 disabled:line-through disabled:cursor-not-allowed transition-colors",
+                        "h-10 font-mono text-[10px] uppercase border cursor-pointer disabled:opacity-30 disabled:line-through",
                         selected
-                          ? "bg-navy text-alabaster border-navy"
-                          : "bg-paper text-ink border-sand-dark hover:border-ink"
+                          ? "bg-alabaster text-obsidian border-alabaster"
+                          : "bg-transparent text-alabaster border-alabaster/20 hover:border-alabaster/60"
                       )}
                     >
                       {v.size}
@@ -434,7 +374,7 @@ export function ProductDetailClient({
             </div>
 
             <Button
-              variant="primary"
+              variant="coral"
               size="lg"
               className="w-full"
               disabled={!activeVariant || activeVariant.stock_quantity <= 0}
@@ -446,10 +386,9 @@ export function ProductDetailClient({
               </span>
             </Button>
 
-            {/* Trust Micro-bar */}
-            <div className="grid grid-cols-3 gap-3 py-4 border-y border-sand-dark text-[10px] font-mono uppercase tracking-[0.14em] text-ink-muted">
+            <div className="grid grid-cols-3 gap-3 py-4 border-y border-alabaster/12 text-[9px] font-mono uppercase tracking-[0.14em] text-alabaster/65">
               <div className="flex flex-col items-center gap-1.5 text-center">
-                <Truck className="w-4 h-4 text-ink" />
+                <Truck className="w-4 h-4 text-alabaster" />
                 <span>Courier Delivery</span>
               </div>
               <div className="flex flex-col items-center gap-1.5 text-center">
@@ -457,70 +396,44 @@ export function ProductDetailClient({
                 <span>Cash on Delivery</span>
               </div>
               <div className="flex flex-col items-center gap-1.5 text-center">
-                <ShieldCheck className="w-4 h-4 text-ink" />
+                <ShieldCheck className="w-4 h-4 text-alabaster" />
                 <span>Numbered Piece</span>
               </div>
             </div>
 
-            {/* Technical Specifications */}
-            <div className="space-y-4">
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-subtle">
-                Technical Specifications
-              </h2>
-              <dl className="divide-y divide-sand-dark border border-sand-dark bg-paper">
-                <div className="px-4 py-3 flex justify-between gap-4 text-xs">
-                  <dt className="text-ink-subtle font-mono uppercase text-[10px] tracking-[0.14em]">
-                    Composition
+            {/* Technical Specs */}
+            <dl className="divide-y divide-alabaster/10 text-xs">
+              <div className="py-2.5 flex justify-between gap-4">
+                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-alabaster/50">
+                  Weight
+                </dt>
+                <dd>{product.gsm_weight}</dd>
+              </div>
+              <div className="py-2.5 flex justify-between gap-4">
+                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-alabaster/50">
+                  Origin
+                </dt>
+                <dd>{product.origin}</dd>
+              </div>
+              {product.specs.map((spec) => (
+                <div key={spec.label} className="py-2.5 flex justify-between gap-4">
+                  <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-alabaster/50">
+                    {spec.label}
                   </dt>
-                  <dd className="text-ink text-right">
-                    {product.material_composition}
-                  </dd>
+                  <dd className="text-right text-alabaster/85">{spec.value}</dd>
                 </div>
-                <div className="px-4 py-3 flex justify-between gap-4 text-xs">
-                  <dt className="text-ink-subtle font-mono uppercase text-[10px] tracking-[0.14em]">
-                    Weight
-                  </dt>
-                  <dd className="text-ink">{product.gsm_weight}</dd>
-                </div>
-                <div className="px-4 py-3 flex justify-between gap-4 text-xs">
-                  <dt className="text-ink-subtle font-mono uppercase text-[10px] tracking-[0.14em]">
-                    Origin
-                  </dt>
-                  <dd className="text-ink">{product.origin}</dd>
-                </div>
-                {product.specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="px-4 py-3 flex justify-between gap-4 text-xs"
-                  >
-                    <dt className="text-ink-subtle font-mono uppercase text-[10px] tracking-[0.14em]">
-                      {spec.label}
-                    </dt>
-                    <dd className="text-ink text-right">{spec.value}</dd>
-                  </div>
-                ))}
-                {product.care_instructions && (
-                  <div className="px-4 py-3 flex justify-between gap-4 text-xs">
-                    <dt className="text-ink-subtle font-mono uppercase text-[10px] tracking-[0.14em]">
-                      Care
-                    </dt>
-                    <dd className="text-ink text-right">
-                      {product.care_instructions}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </div>
+              ))}
+            </dl>
           </div>
         </div>
 
-        {/* Related Pieces */}
+        {/* Companion Pieces */}
         {relatedProducts.length > 0 && (
-          <section className="mt-24 pt-16 border-t border-sand-dark">
-            <h2 className="font-serif text-3xl sm:text-4xl text-ink mb-8">
+          <section className="mt-20 pt-12 border-t border-alabaster/12">
+            <h2 className="font-serif text-3xl text-alabaster mb-6">
               Companion Silhouettes
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {relatedProducts.map((rel) => {
                 const img =
                   rel.images.find((i) => i.is_primary)?.url ??
@@ -530,24 +443,19 @@ export function ProductDetailClient({
                   <Link
                     key={rel.id}
                     href={`/products/${rel.slug}`}
-                    className="group block"
+                    className="group khora-glass p-4 flex items-center gap-4 hover:border-coral transition-colors"
                   >
-                    <div className="relative aspect-[3/3.8] bg-obsidian overflow-hidden border border-sand-dark mb-3">
-                      <Image
-                        src={img}
-                        alt={rel.name}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
+                    <div className="relative w-16 h-20 bg-obsidian shrink-0 overflow-hidden">
+                      <Image src={img} alt={rel.name} fill className="object-cover" />
                     </div>
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-serif text-xl text-ink group-hover:text-coral transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-serif text-xl text-alabaster truncate">
                         {rel.name}
-                      </span>
-                      <span className="font-mono text-xs flex items-center gap-1">
-                        {formatCurrency(rel.base_price_cents)}
-                        <ArrowUpRight className="w-3 h-3 opacity-50" />
-                      </span>
+                      </p>
+                      <p className="font-mono text-[10px] text-alabaster/65 flex items-center justify-between mt-1">
+                        <span>{formatCurrency(rel.base_price_cents)}</span>
+                        <ArrowUpRight className="w-3 h-3 text-coral" />
+                      </p>
                     </div>
                   </Link>
                 );
@@ -556,6 +464,38 @@ export function ProductDetailClient({
           </section>
         )}
       </div>
+
+      {/* Editorial Photo Modal */}
+      {galleryOpen && (
+        <div
+          className="fixed inset-0 z-[110] bg-obsidian/85 backdrop-blur-xl flex items-center justify-center p-6"
+          onClick={() => setGalleryOpen(false)}
+        >
+          <div
+            className="max-w-4xl w-full khora-glass-strong p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-alabaster/12 pb-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em]">
+                {product.name} — Editorial Photography
+              </span>
+              <button
+                onClick={() => setGalleryOpen(false)}
+                className="p-1 text-alabaster/70 hover:text-alabaster cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {product.images.map((img) => (
+                <div key={img.id} className="relative aspect-[3/4] bg-obsidian overflow-hidden">
+                  <Image src={img.url} alt={img.alt_text} fill className="object-cover" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
