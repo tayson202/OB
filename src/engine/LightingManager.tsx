@@ -149,11 +149,13 @@ export function LightingManager({ envResolution = 256 }: { envResolution?: numbe
       />
 
       {/* Individual gallery track lights above each showroom chamber */}
-      <pointLight position={[1.7, 5.5, -0.5]} intensity={14} distance={22} decay={1.3} color="#fff5e8" />
-      <pointLight position={[0, 5.5, -18]} intensity={12} distance={22} decay={1.3} color="#f3ebe0" />
-      <pointLight position={[-1.4, 5.5, -34]} intensity={16} distance={22} decay={1.3} color="#fff4e6" />
-      <pointLight position={[0, 5.5, -54]} intensity={18} distance={26} decay={1.2} color="#f6f2eb" />
-      <pointLight position={[0, 5.2, -72]} intensity={14} distance={24} decay={1.3} color="#ffe9cf" />
+      <pointLight position={[1.7, 5.5, -0.5]} intensity={16} distance={22} decay={1.25} color="#fff5e8" />
+      <pointLight position={[0, 5.5, -18]} intensity={15} distance={24} decay={1.25} color="#f5ece0" />
+      <pointLight position={[-1.4, 5.5, -34]} intensity={18} distance={24} decay={1.25} color="#fff4e6" />
+      <pointLight position={[0, 5.5, -54]} intensity={20} distance={28} decay={1.2} color="#f8f2e8" />
+      <pointLight position={[0, 5.4, -71]} intensity={24} distance={28} decay={1.15} color="#ffe9c9" />
+      {/* Warm local glow from Checkout Counter Brass Lamp */}
+      <pointLight position={[4.2, 1.3, -64.5]} intensity={5.5} distance={10} decay={1.5} color="#ffd594" />
 
       {/* Realistic architectural gallery softbox environment reflections */}
       <Environment resolution={envResolution} frames={1}>

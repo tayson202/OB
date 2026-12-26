@@ -7,9 +7,22 @@ import * as THREE from "three";
 import { createLightBeamMaterial } from "@/engine/shaders";
 import {
   getConcreteTextures,
+  getFlutedWoodTextures,
+  getLimePlasterTextures,
   getTerrazzoFloorTextures,
   getTravertineTextures,
 } from "@/engine/textures";
+import {
+  BacklitDisplayShelving,
+  BoutiqueCheckoutCounter,
+  BoutiqueMirror,
+  CeilingTrackRail,
+  DetailedBoutiqueRack,
+  FramedLookbookPoster,
+  PottedOliveTree,
+  ShowroomRug,
+  StorefrontWindowView,
+} from "@/engine/StoreDetails";
 import { Product3DRenderer } from "@/engine/Product3DRenderer";
 import { useGlobalSceneStore } from "@/engine/GlobalSceneManager";
 import { getWorldPalette } from "@/engine/LightingManager";
@@ -20,7 +33,7 @@ const CAPSULE_SHOWCASE = [
     archetype: "hoodie" as const,
     finishKey: "oxblood-burgundy",
     colorHex: "#52141c",
-    x: -6.2,
+    x: -6.1,
     z: -51.8,
   },
   {
@@ -28,8 +41,8 @@ const CAPSULE_SHOWCASE = [
     archetype: "pants" as const,
     finishKey: "utility-black",
     colorHex: "#191a1e",
-    x: -3.7,
-    z: -54.8,
+    x: -3.65,
+    z: -54.6,
   },
   {
     slug: "compression-ss-shirt-12",
@@ -37,35 +50,35 @@ const CAPSULE_SHOWCASE = [
     finishKey: "compression-black",
     colorHex: "#17191d",
     x: -1.2,
-    z: -56.2,
+    z: -56.0,
   },
   {
     slug: "navy-crew-tee-13",
     archetype: "tee" as const,
     finishKey: "navy-jersey",
     colorHex: "#182332",
-    x: 1.3,
-    z: -56.2,
+    x: 1.25,
+    z: -56.0,
   },
   {
     slug: "compression-ls-shirt-14",
     archetype: "compression-ls" as const,
     finishKey: "compression-black",
     colorHex: "#17191d",
-    x: 3.8,
-    z: -54.8,
+    x: 3.7,
+    z: -54.6,
   },
   {
     slug: "olive-cargo-joggers-15",
     archetype: "jogger" as const,
     finishKey: "khaki-olive",
     colorHex: "#7c6d48",
-    x: 6.2,
+    x: 6.1,
     z: -51.8,
   },
 ];
 
-function SunlitDustMotes({ count = 420 }: { count: number }) {
+function SunlitDustMotes({ count = 300 }: { count: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -79,12 +92,12 @@ function SunlitDustMotes({ count = 420 }: { count: number }) {
       const r2 = s2 - Math.floor(s2);
       const r3 = s3 - Math.floor(s3);
       arr.push({
-        x: (r1 - 0.5) * 19,
-        y: r2 * 8 - 0.8,
-        z: 8 - r3 * 84,
-        speed: 0.1 + (i % 6) * 0.03,
+        x: (r1 - 0.5) * 18,
+        y: r2 * 7 - 0.6,
+        z: 6 - r3 * 80,
+        speed: 0.08 + (i % 6) * 0.025,
         phase: r1 * Math.PI * 2,
-        scale: 0.008 + (i % 4) * 0.004,
+        scale: 0.007 + (i % 3) * 0.003,
       });
     }
     return arr;
@@ -97,8 +110,8 @@ function SunlitDustMotes({ count = 420 }: { count: number }) {
     for (let i = 0; i < motes.length; i++) {
       const p = motes[i];
       dummy.position.set(
-        p.x + Math.sin(t * p.speed + p.phase) * 0.25,
-        p.y + Math.cos(t * p.speed * 0.7 + p.phase) * 0.3,
+        p.x + Math.sin(t * p.speed + p.phase) * 0.2,
+        p.y + Math.cos(t * p.speed * 0.7 + p.phase) * 0.25,
         p.z
       );
       dummy.scale.setScalar(p.scale);
@@ -111,68 +124,11 @@ function SunlitDustMotes({ count = 420 }: { count: number }) {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
       <sphereGeometry args={[1, 6, 6]} />
-      <meshBasicMaterial color="#fff3df" transparent opacity={0.28} />
+      <meshBasicMaterial color="#fff6e6" transparent opacity={0.22} />
     </instancedMesh>
   );
 }
 
-/**
- * Architectural Gallery Garment Rack displaying real clothes along the showroom wall
- */
-function ShowroomGarmentRack({
-  position,
-  rotation = [0, 0, 0],
-}: {
-  position: [number, number, number];
-  rotation?: [number, number, number];
-}) {
-  const colors = ["#1b1d22", "#dcd5c9", "#303237", "#4d5243", "#182436", "#a8b2be"];
-  return (
-    <group position={position} rotation={rotation}>
-      {/* Brushed steel floor base bar */}
-      <mesh position={[0, -1.56, 0]}>
-        <boxGeometry args={[4.4, 0.06, 0.42]} />
-        <meshStandardMaterial color="#8f949b" metalness={0.85} roughness={0.28} />
-      </mesh>
-      {/* Left & Right uprights */}
-      <mesh position={[-2.05, -0.05, 0]}>
-        <cylinderGeometry args={[0.025, 0.025, 3.05, 12]} />
-        <meshStandardMaterial color="#8f949b" metalness={0.88} roughness={0.24} />
-      </mesh>
-      <mesh position={[2.05, -0.05, 0]}>
-        <cylinderGeometry args={[0.025, 0.025, 3.05, 12]} />
-        <meshStandardMaterial color="#8f949b" metalness={0.88} roughness={0.24} />
-      </mesh>
-      {/* Horizontal hanging rail */}
-      <mesh position={[0, 1.46, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.022, 0.022, 4.18, 12]} />
-        <meshStandardMaterial color="#b4b9c0" metalness={0.92} roughness={0.2} />
-      </mesh>
-
-      {/* Hanging draped garments with metallic hangers */}
-      {colors.map((hex, i) => {
-        const hx = -1.45 + i * 0.58;
-        const height = i % 3 === 0 ? 1.85 : i % 2 === 0 ? 1.45 : 1.55;
-        return (
-          <group key={i} position={[hx, 0.55, 0]}>
-            <mesh position={[0, 0.85, 0]}>
-              <cylinderGeometry args={[0.008, 0.008, 0.16, 8]} />
-              <meshStandardMaterial color="#b8bec6" metalness={0.9} roughness={0.22} />
-            </mesh>
-            <mesh position={[0, 0.72 - height / 2, 0]} rotation={[0, 0.15, 0]}>
-              <boxGeometry args={[0.14, height, 0.54]} />
-              <meshStandardMaterial color={hex} roughness={0.88} metalness={0.04} />
-            </mesh>
-          </group>
-        );
-      })}
-    </group>
-  );
-}
-
-/**
- * Architectural Travertine Pedestal Plinth
- */
 function TravertinePlinth({
   position,
   radius = 1.4,
@@ -186,28 +142,27 @@ function TravertinePlinth({
   return (
     <group position={position}>
       <mesh>
-        <cylinderGeometry args={[radius, radius * 1.04, height, 64]} />
+        <cylinderGeometry args={[radius, radius * 1.03, height, 64]} />
         <meshStandardMaterial
-          color="#d2c6b6"
+          color="#d6cab8"
           map={travertine?.map}
           bumpMap={travertine?.bumpMap}
           bumpScale={0.018}
           roughnessMap={travertine?.roughnessMap}
-          roughness={0.78}
-          metalness={0.04}
+          roughness={0.76}
+          metalness={0.03}
         />
       </mesh>
-      {/* Slim recessed brushed brass trim ring */}
       <mesh position={[0, -height / 2 + 0.018, 0]}>
-        <cylinderGeometry args={[radius * 1.045, radius * 1.045, 0.032, 64]} />
-        <meshStandardMaterial color="#a68a64" metalness={0.88} roughness={0.32} />
+        <cylinderGeometry args={[radius * 1.035, radius * 1.035, 0.032, 64]} />
+        <meshStandardMaterial color="#ae9064" metalness={0.88} roughness={0.3} />
       </mesh>
     </group>
   );
 }
 
 export function EnvironmentManager({
-  particleCount = 420,
+  particleCount = 300,
 }: {
   particleCount?: number;
   columnCount?: number;
@@ -221,6 +176,8 @@ export function EnvironmentManager({
   const concrete = useMemo(() => getConcreteTextures(), []);
   const terrazzo = useMemo(() => getTerrazzoFloorTextures(), []);
   const travertine = useMemo(() => getTravertineTextures(), []);
+  const flutedWood = useMemo(() => getFlutedWoodTextures(), []);
+  const plaster = useMemo(() => getLimePlasterTextures(), []);
   const beamMat = useMemo(() => createLightBeamMaterial(), []);
 
   useEffect(() => {
@@ -243,7 +200,7 @@ export function EnvironmentManager({
         obj.material instanceof THREE.ShaderMaterial
       ) {
         obj.material.uniforms.uTime.value = t;
-        obj.material.uniforms.uOpacity.value = 0.085;
+        obj.material.uniforms.uOpacity.value = 0.065;
         obj.material.uniforms.uColor.value.lerp(
           tmpColor.current.set(palette.skylightColor),
           k
@@ -255,158 +212,192 @@ export function EnvironmentManager({
   const showInteractiveStudioFocus =
     routeZone === "product" || routeZone === "home";
 
-  // Positions of real gallery pillars & ceiling skylight coffers along Z
   const bayZs = [4, -8, -20, -32, -44, -56, -68];
-  const skylightZs = [-0.5, -18, -34, -54, -70];
+  const skylightZs = [-0.5, -18, -34, -54, -68];
 
   return (
     <group>
       {/* ============================================================
-          1. REAL HONED DARK TERRAZZO / BASALT GALLERY FLOOR
+          1. REAL HONED TERRAZZO FLOOR, TRAVERTINE RUNNER & WOVEN RUGS
           ============================================================ */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.62, -34]} receiveShadow>
         <planeGeometry args={[28, 118]} />
         <meshPhysicalMaterial
-          color="#303134"
+          color="#38393c"
           map={terrazzo?.map}
           bumpMap={terrazzo?.bumpMap}
           bumpScale={0.012}
           roughnessMap={terrazzo?.roughnessMap}
-          roughness={0.38}
+          roughness={0.34}
           metalness={0.08}
-          clearcoat={0.28}
-          clearcoatRoughness={0.42}
+          clearcoat={0.32}
+          clearcoatRoughness={0.38}
         />
       </mesh>
 
-      {/* Warm travertine stone walkway runner slab down the gallery centerline */}
+      {/* Warm travertine stone walkway slab */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.608, -34]}>
         <planeGeometry args={[5.8, 102]} />
         <meshStandardMaterial
-          color="#c9bfb0"
+          color="#cec3b3"
           map={travertine?.map}
           bumpMap={travertine?.bumpMap}
           bumpScale={0.01}
           roughness={0.72}
-          metalness={0.04}
         />
       </mesh>
+      <mesh position={[-2.92, -1.604, -34]}>
+        <boxGeometry args={[0.045, 0.01, 102]} />
+        <meshStandardMaterial color="#b39467" metalness={0.88} roughness={0.28} />
+      </mesh>
+      <mesh position={[2.92, -1.604, -34]}>
+        <boxGeometry args={[0.045, 0.01, 102]} />
+        <meshStandardMaterial color="#b39467" metalness={0.88} roughness={0.28} />
+      </mesh>
 
-      {/* Brushed brass architectural expansion trim strips flanking runner */}
-      <mesh position={[-2.92, -1.605, -34]}>
-        <boxGeometry args={[0.045, 0.01, 102]} />
-        <meshStandardMaterial color="#a68a64" metalness={0.86} roughness={0.3} />
-      </mesh>
-      <mesh position={[2.92, -1.605, -34]}>
-        <boxGeometry args={[0.045, 0.01, 102]} />
-        <meshStandardMaterial color="#a68a64" metalness={0.86} roughness={0.3} />
-      </mesh>
+      {/* Woven Oatmeal Bouclé Showroom Area Rugs */}
+      <ShowroomRug position={[1.7, -1.602, -0.5]} width={6.8} depth={6.2} />
+      <ShowroomRug position={[-1.4, -1.602, -34]} width={7.2} depth={7.2} />
+      <ShowroomRug position={[0, -1.602, -54.5]} width={15.2} depth={8.4} />
 
       {/* ============================================================
-          2. REAL BOARD-FORMED CONCRETE SHOWROOM WALLS & BASEBOARDS
+          2. REAL BOUTIQUE WALLS (CONCRETE, LIME PLASTER & FLUTED OAK)
           ============================================================ */}
-      {/* Left Gallery Wall */}
       <mesh position={[-11.2, 3.6, -34]}>
         <boxGeometry args={[0.8, 11.2, 112]} />
         <meshStandardMaterial
-          color="#6e6b66"
+          color="#7a746c"
           map={concrete?.map}
           bumpMap={concrete?.bumpMap}
           bumpScale={0.032}
           roughnessMap={concrete?.roughnessMap}
-          roughness={0.92}
+          roughness={0.9}
         />
       </mesh>
-      {/* Right Gallery Wall */}
       <mesh position={[11.2, 3.6, -34]}>
         <boxGeometry args={[0.8, 11.2, 112]} />
         <meshStandardMaterial
-          color="#6e6b66"
+          color="#7a746c"
           map={concrete?.map}
           bumpMap={concrete?.bumpMap}
           bumpScale={0.032}
           roughnessMap={concrete?.roughnessMap}
-          roughness={0.92}
+          roughness={0.9}
         />
       </mesh>
-      {/* Back monumental concrete gallery wall */}
+
+      {/* Warm Fluted Oak Feature Wall Bays alternating down the showroom */}
+      {[-14, -38, -62].map((wz) => (
+        <group key={`wood-${wz}`}>
+          <mesh position={[-10.72, 2.8, wz]}>
+            <boxGeometry args={[0.14, 8.8, 8.5]} />
+            <meshStandardMaterial
+              map={flutedWood?.map}
+              bumpMap={flutedWood?.bumpMap}
+              bumpScale={0.032}
+              roughnessMap={flutedWood?.roughnessMap}
+              roughness={0.76}
+            />
+          </mesh>
+          <mesh position={[10.72, 2.8, wz]}>
+            <boxGeometry args={[0.14, 8.8, 8.5]} />
+            <meshStandardMaterial
+              map={flutedWood?.map}
+              bumpMap={flutedWood?.bumpMap}
+              bumpScale={0.032}
+              roughnessMap={flutedWood?.roughnessMap}
+              roughness={0.76}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Back wall framing the floor-to-ceiling Parisian Street Storefront Window */}
       <mesh position={[0, 3.6, -80]}>
         <boxGeometry args={[24, 11.2, 0.9]} />
         <meshStandardMaterial
-          color="#5f5c57"
-          map={concrete?.map}
-          bumpMap={concrete?.bumpMap}
-          bumpScale={0.036}
-          roughness={0.94}
+          map={plaster?.map}
+          bumpMap={plaster?.bumpMap}
+          bumpScale={0.02}
+          roughness={0.92}
         />
       </mesh>
+      <StorefrontWindowView
+        imageUrl="/images/store-window.jpg"
+        position={[0, 2.4, -79.4]}
+        width={17.2}
+        height={7.8}
+      />
 
-      {/* Recessed bronze skirting baseboards */}
-      <mesh position={[-10.75, -1.48, -34]}>
-        <boxGeometry args={[0.12, 0.28, 112]} />
-        <meshStandardMaterial color="#3c342b" metalness={0.5} roughness={0.5} />
+      {/* Recessed Bronze Skirting Baseboards */}
+      <mesh position={[-10.74, -1.48, -34]}>
+        <boxGeometry args={[0.14, 0.28, 112]} />
+        <meshStandardMaterial color="#3c3329" metalness={0.55} roughness={0.48} />
       </mesh>
-      <mesh position={[10.75, -1.48, -34]}>
-        <boxGeometry args={[0.12, 0.28, 112]} />
-        <meshStandardMaterial color="#3c342b" metalness={0.5} roughness={0.5} />
+      <mesh position={[10.74, -1.48, -34]}>
+        <boxGeometry args={[0.14, 0.28, 112]} />
+        <meshStandardMaterial color="#3c3329" metalness={0.55} roughness={0.48} />
       </mesh>
 
       {/* ============================================================
-          3. MONUMENTAL COFFERED CEILING, COLUMNS & SKYLIGHTS
+          3. COFFERED CEILING, COLUMNS, SKYLIGHTS & TRACK LIGHTING
           ============================================================ */}
-      {/* Concrete Ceiling Slab */}
       <mesh position={[0, 8.8, -34]}>
         <boxGeometry args={[24, 0.8, 112]} />
-        <meshStandardMaterial color="#3b3a38" roughness={0.95} />
+        <meshStandardMaterial color="#45423e" roughness={0.94} />
       </mesh>
 
       {bayZs.map((z) => (
         <group key={z} position={[0, 0, z]}>
-          {/* Structural concrete columns on both walls */}
           <mesh position={[-9.8, 3.6, 0]}>
             <boxGeometry args={[1.15, 10.6, 1.35]} />
             <meshStandardMaterial
-              color="#7b756c"
+              color="#857d72"
               map={concrete?.map}
               bumpMap={concrete?.bumpMap}
               bumpScale={0.025}
-              roughness={0.9}
+              roughness={0.88}
             />
           </mesh>
           <mesh position={[9.8, 3.6, 0]}>
             <boxGeometry args={[1.15, 10.6, 1.35]} />
             <meshStandardMaterial
-              color="#7b756c"
+              color="#857d72"
               map={concrete?.map}
               bumpMap={concrete?.bumpMap}
               bumpScale={0.025}
-              roughness={0.9}
+              roughness={0.88}
             />
           </mesh>
-          {/* Overhead concrete crossbeam */}
           <mesh position={[0, 8.0, 0]}>
             <boxGeometry args={[21.4, 0.9, 1.25]} />
-            <meshStandardMaterial color="#504d49" roughness={0.92} />
+            <meshStandardMaterial color="#58544e" roughness={0.92} />
           </mesh>
-          {/* Warm vertical architectural wall sconce strips */}
           <mesh position={[-9.18, 2.2, 0]}>
             <boxGeometry args={[0.04, 4.4, 0.06]} />
             <meshStandardMaterial
-              color="#ffe5be"
-              emissive="#ffce94"
-              emissiveIntensity={1.2}
+              color="#ffe9c8"
+              emissive="#ffd29c"
+              emissiveIntensity={1.35}
             />
           </mesh>
           <mesh position={[9.18, 2.2, 0]}>
             <boxGeometry args={[0.04, 4.4, 0.06]} />
             <meshStandardMaterial
-              color="#ffe5be"
-              emissive="#ffce94"
-              emissiveIntensity={1.2}
+              color="#ffe9c8"
+              emissive="#ffd29c"
+              emissiveIntensity={1.35}
             />
           </mesh>
         </group>
       ))}
+
+      {/* Physical Ceiling Track Lighting Rails */}
+      <CeilingTrackRail position={[0, 7.65, -2]} length={11} spotCount={4} />
+      <CeilingTrackRail position={[0, 7.65, -26]} length={12} spotCount={5} />
+      <CeilingTrackRail position={[0, 7.65, -34]} length={11} spotCount={4} />
+      <CeilingTrackRail position={[0, 7.65, -52]} length={15} spotCount={6} />
+      <CeilingTrackRail position={[0, 7.65, -66]} length={12} spotCount={4} />
 
       {/* Glowing Frosted Museum Skylight Diffuser Panels */}
       {skylightZs.map((z) => (
@@ -414,28 +405,87 @@ export function EnvironmentManager({
           <mesh>
             <boxGeometry args={[7.8, 0.14, 5.2]} />
             <meshStandardMaterial
-              color="#fff6ea"
-              emissive="#ffeed8"
-              emissiveIntensity={1.15}
-              roughness={0.25}
+              color="#fff8ee"
+              emissive="#ffefd8"
+              emissiveIntensity={1.28}
+              roughness={0.22}
             />
-          </mesh>
-          <mesh position={[0, -0.05, 0]}>
-            <boxGeometry args={[8.1, 0.12, 0.14]} />
-            <meshStandardMaterial color="#272523" metalness={0.6} roughness={0.4} />
           </mesh>
         </group>
       ))}
 
-      {/* Sunlit subtle museum dust motes */}
-      <SunlitDustMotes count={Math.min(particleCount, 460)} />
+      <SunlitDustMotes count={Math.min(particleCount, 320)} />
 
       {/* ============================================================
-          4. REAL SHOWROOM CLOTHING RACKS (Side Alcoves)
+          4. REAL LUXURY BOUTIQUE FIXTURES, RACKS, SHELVES & TREES
           ============================================================ */}
-      <ShowroomGarmentRack position={[-8.6, 0, -4]} rotation={[0, Math.PI / 2, 0]} />
-      <ShowroomGarmentRack position={[8.6, 0, -26]} rotation={[0, -Math.PI / 2, 0]} />
-      <ShowroomGarmentRack position={[-8.6, 0, -42]} rotation={[0, Math.PI / 2, 0]} />
+      {/* Backlit Shelving Units stocked with folded hoodies, shirts & pants */}
+      <BacklitDisplayShelving position={[-10.3, 0, -14]} rotation={[0, Math.PI / 2, 0]} />
+      <BacklitDisplayShelving position={[10.3, 0, -14]} rotation={[0, -Math.PI / 2, 0]} />
+      <BacklitDisplayShelving position={[-10.3, 0, -38]} rotation={[0, Math.PI / 2, 0]} />
+      <BacklitDisplayShelving position={[10.3, 0, -62]} rotation={[0, -Math.PI / 2, 0]} />
+
+      {/* Upgraded Detailed Garment Racks with real hangers & layered clothes */}
+      <DetailedBoutiqueRack position={[-8.4, 0, -3]} rotation={[0, Math.PI / 2, 0]} />
+      <DetailedBoutiqueRack position={[8.4, 0, -26]} rotation={[0, -Math.PI / 2, 0]} />
+      <DetailedBoutiqueRack position={[-8.4, 0, -49]} rotation={[0, Math.PI / 2, 0]} />
+      <DetailedBoutiqueRack position={[8.4, 0, -49]} rotation={[0, -Math.PI / 2, 0]} />
+
+      {/* Framed Photorealistic Lookbook Campaign Lightboxes */}
+      <FramedLookbookPoster
+        imageUrl="/images/store-poster-1.jpg"
+        position={[10.68, 2.3, -2]}
+        rotation={[0, -Math.PI / 2, 0]}
+        width={2.9}
+        height={3.9}
+      />
+      <FramedLookbookPoster
+        imageUrl="/images/store-poster-2.jpg"
+        position={[-10.68, 2.3, -26]}
+        rotation={[0, Math.PI / 2, 0]}
+        width={2.9}
+        height={3.9}
+      />
+      <FramedLookbookPoster
+        imageUrl="/images/product-burgundy-hoodie.webp"
+        position={[10.68, 2.3, -38]}
+        rotation={[0, -Math.PI / 2, 0]}
+        width={2.4}
+        height={3.2}
+      />
+      <FramedLookbookPoster
+        imageUrl="/images/product-black-cargo.jpg"
+        position={[-10.68, 2.3, -62]}
+        rotation={[0, Math.PI / 2, 0]}
+        width={2.4}
+        height={3.2}
+      />
+
+      {/* Leaning Floor-to-Ceiling Boutique Fitting Mirrors */}
+      <BoutiqueMirror position={[8.8, 0.85, -36.5]} rotation={[0.06, -Math.PI / 2 + 0.14, 0]} />
+      <BoutiqueMirror position={[-8.8, 0.85, -24.5]} rotation={[0.06, Math.PI / 2 - 0.14, 0]} />
+
+      {/* Potted Architectural Olive Trees in Travertine Planters */}
+      <PottedOliveTree position={[-6.8, 0, -9.8]} scale={1.08} />
+      <PottedOliveTree position={[6.8, 0, -9.8]} scale={1.0} />
+      <PottedOliveTree position={[6.8, 0, -42.5]} scale={1.12} />
+      <PottedOliveTree position={[-6.8, 0, -69.5]} scale={1.18} />
+      <PottedOliveTree position={[6.8, 0, -69.5]} scale={1.15} />
+
+      {/* Real Fluted-Oak & Travertine Boutique Checkout / Clienteling Counter */}
+      <BoutiqueCheckoutCounter position={[5.6, 0, -65.5]} rotation={[0, -0.32, 0]} />
+
+      {/* Travertine Architectural Seating Bench in Atrium */}
+      <mesh position={[-5.4, -1.24, -2.5]}>
+        <boxGeometry args={[1.3, 0.68, 3.8]} />
+        <meshStandardMaterial
+          color="#d2c6b6"
+          map={travertine?.map}
+          bumpMap={travertine?.bumpMap}
+          bumpScale={0.015}
+          roughness={0.78}
+        />
+      </mesh>
 
       {/* ============================================================
           CHAMBER 01 — HERO ATRIUM (z = 0)
@@ -451,76 +501,53 @@ export function EnvironmentManager({
           interactiveTurntable={routeZone === "home"}
           spinSpeed={0.26}
         />
-        <TravertinePlinth position={[0, -1.48, 0]} radius={1.42} height={0.32} />
+        <TravertinePlinth position={[0, -1.48, 0]} radius={1.44} height={0.32} />
         <mesh name="khora-beam" position={[0, 3.6, 0]} material={beamMat}>
           <cylinderGeometry args={[1.4, 3.8, 10.6, 32, 1, true]} />
         </mesh>
       </group>
 
-      {/* Travertine architectural bench on left */}
-      <mesh position={[-5.2, -1.16, -2.5]}>
-        <boxGeometry args={[1.2, 0.65, 3.8]} />
-        <meshStandardMaterial
-          color="#cfc3b2"
-          map={travertine?.map}
-          bumpMap={travertine?.bumpMap}
-          bumpScale={0.015}
-          roughness={0.78}
-        />
-      </mesh>
-
       {/* ============================================================
           CHAMBER 02 — MONUMENTAL TRAVERTINE ARCHWAY (z = -18)
           ============================================================ */}
       <group position={[0, 0, -18]}>
-        {/* Left & Right framing travertine monolith slabs */}
         <mesh position={[-6.8, 2.8, 0]}>
           <boxGeometry args={[4.8, 9.2, 1.4]} />
           <meshStandardMaterial
-            color="#cbbca8"
+            color="#d0c2af"
             map={travertine?.map}
             bumpMap={travertine?.bumpMap}
             bumpScale={0.024}
-            roughness={0.82}
+            roughness={0.8}
           />
         </mesh>
         <mesh position={[6.8, 2.8, 0]}>
           <boxGeometry args={[4.8, 9.2, 1.4]} />
           <meshStandardMaterial
-            color="#cbbca8"
+            color="#d0c2af"
             map={travertine?.map}
             bumpMap={travertine?.bumpMap}
             bumpScale={0.024}
-            roughness={0.82}
+            roughness={0.8}
           />
         </mesh>
-        {/* Top lintel beam */}
         <mesh position={[0, 6.7, 0]}>
           <boxGeometry args={[18.4, 1.9, 1.4]} />
           <meshStandardMaterial
-            color="#cbbca8"
+            color="#d0c2af"
             map={travertine?.map}
             bumpMap={travertine?.bumpMap}
             bumpScale={0.024}
-            roughness={0.82}
+            roughness={0.8}
           />
         </mesh>
-        {/* Coral recessed linear brass light edge */}
         <mesh position={[-4.38, 2.0, 0.72]}>
-          <boxGeometry args={[0.05, 7.2, 0.04]} />
-          <meshStandardMaterial
-            color="#d95543"
-            emissive="#d95543"
-            emissiveIntensity={1.1}
-          />
+          <boxGeometry args={[0.045, 7.2, 0.04]} />
+          <meshStandardMaterial color="#b39467" metalness={0.9} roughness={0.28} />
         </mesh>
         <mesh position={[4.38, 2.0, 0.72]}>
-          <boxGeometry args={[0.05, 7.2, 0.04]} />
-          <meshStandardMaterial
-            color="#d95543"
-            emissive="#d95543"
-            emissiveIntensity={1.1}
-          />
+          <boxGeometry args={[0.045, 7.2, 0.04]} />
+          <meshStandardMaterial color="#b39467" metalness={0.9} roughness={0.28} />
         </mesh>
       </group>
 
@@ -574,40 +601,6 @@ export function EnvironmentManager({
             </mesh>
           </group>
         ))}
-      </group>
-
-      {/* ============================================================
-          CHAMBER 05 — HORIZON TRAVERTINE MONOLITH (z = -72)
-          ============================================================ */}
-      <group position={[0, 0, -73]}>
-        <mesh position={[0, 2.4, 0]}>
-          <boxGeometry args={[6.4, 8.2, 0.9]} />
-          <meshStandardMaterial
-            color="#cbbca8"
-            map={travertine?.map}
-            bumpMap={travertine?.bumpMap}
-            bumpScale={0.025}
-            roughness={0.82}
-          />
-        </mesh>
-        <mesh position={[0, 2.4, 0.47]}>
-          <boxGeometry args={[0.09, 6.2, 0.04]} />
-          <meshStandardMaterial
-            color="#d95543"
-            emissive="#d95543"
-            emissiveIntensity={1.2}
-          />
-        </mesh>
-        <mesh position={[0, -1.2, 4.2]}>
-          <boxGeometry args={[4.2, 0.85, 1.4]} />
-          <meshStandardMaterial
-            color="#d4c7b4"
-            map={travertine?.map}
-            bumpMap={travertine?.bumpMap}
-            bumpScale={0.015}
-            roughness={0.78}
-          />
-        </mesh>
       </group>
     </group>
   );
